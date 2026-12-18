@@ -165,7 +165,7 @@ def build_roads(features: list[dict], proj: Projector, clip: Polygon) -> dict:
 
 
 def build_water(features: list[dict], proj: Projector, clip: Polygon, exclude_ref: str):
-    polys, rivers, streams, coast = [], [], [], []
+    polys, rivers, streams, coast, shore, markers = [], [], [], [], [], []
     for f in features:
         kind = f["kind"]
         if f["ref"] == exclude_ref or kind == "road":
@@ -173,6 +173,8 @@ def build_water(features: list[dict], proj: Projector, clip: Polygon, exclude_re
         g = proj.project(f["geom"])
         if kind == "coastline":
             coast.append(g)
+        elif kind == "shore":
+            shore.append((g, f["tags"].get("role", "outer")))
         elif kind == "waterway":
             line = g.intersection(clip)
             if not line.is_empty:
@@ -186,6 +188,11 @@ def build_water(features: list[dict], proj: Projector, clip: Polygon, exclude_re
     sea = coastline_water(coast, clip)
     if sea is not None:
         polys.append(sea)
+    if shore:
+        roads = [proj.project(f["geom"]) for f in features if f["kind"] == "road"]
+        big = partial_lake_water(shore, roads + rivers + streams + polys, clip)
+        if big is not None:
+            polys.append(big)
     water = unary_union(polys) if polys else None
     return water, rivers, streams
 
@@ -222,6 +229,39 @@ def coastline_water(coast: list, clip: Polygon):
                         votes[idx] += v
     water = [f for f, v in zip(faces, votes) if v > 0]
     return unary_union(water) if water else None
+
+
+def partial_lake_water(shore: list, land_markers: list, clip: Polygon):
+    """Water side of a lake we only have part of (e.g. Lake Michigan cut by a state extract).
+
+    The shoreline pieces split the frame into regions; regions containing no roads, rivers or
+    other lakes are open water. Closed inner rings (islands) are put back as land.
+    """
+    lines = [g.intersection(clip) for g, _ in shore]
+    lines = [g for g in lines if not g.is_empty]
+    if not lines:
+        return None
+    faces = list(polygonize(unary_union(lines + [clip.exterior])))
+    if len(faces) < 2:
+        return None
+    tree = STRtree(faces)
+    hits = [0] * len(faces)
+    for m in land_markers:
+        if m.is_empty:
+            continue
+        p = m.representative_point() if m.geom_type.endswith("Polygon") else m.interpolate(0.5, normalized=True)
+        for idx in tree.query(p):
+            if faces[idx].contains(p):
+                hits[idx] += 1
+    water = [f for f, h in zip(faces, hits) if h <= 1]  # tolerate a stray bridge or pier
+    if not water:
+        return None
+    islands = [Polygon(g.coords) for g, role in shore
+               if role == "inner" and g.is_closed and len(g.coords) >= 4]
+    result = unary_union(water)
+    if islands:
+        result = result.difference(unary_union(islands))
+    return result
 
 
 def as_polygons(geom) -> list[Polygon]:
