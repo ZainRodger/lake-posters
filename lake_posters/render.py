@@ -28,6 +28,11 @@ try:
 except ImportError:  # older matplotlib
     from matplotlib.ft2font import KERNING_DEFAULT as _KERN
 
+# OSMF attribution guidelines for physical merchandise: credit on the packaging, at the point of
+# sale, and on the item itself (a label on the back is fine), with the URL printed out.
+# The back label comes from scripts/make_credit_label.py; listings carry it in their text.
+OSM_CREDIT = "Map data © OpenStreetMap contributors · openstreetmap.org/copyright"
+
 BASE_W = 18.0
 DPI = 300
 SIZES = {"18x24": (18.0, 24.0), "12x16": (12.0, 16.0)}
@@ -266,8 +271,9 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
         y -= gap * s + h
         ts.draw(text, F[k], size, W / 2, y, color, tracking=trk)
 
-    ts.draw("© OpenStreetMap contributors", F["credit"], SZ["credit"] * s,
-            W - L["margin_side"], L["credit_y"], C["muted"], tracking=0.04, ha="right")
+    if style["layout"].get("credit_on_front"):
+        ts.draw(OSM_CREDIT, F["credit"], SZ["credit"] * s,
+                W - L["margin_side"], L["credit_y"], C["muted"], tracking=0.04, ha="right")
 
     tex_im, pdf_tex = texture_overlay(fig, style, W, H)
 

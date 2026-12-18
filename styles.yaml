@@ -5,7 +5,7 @@
 #             water (other lakes, rivers, Great Lakes), roads, text, muted text
 # lake_gradient: optional list of colors (top to bottom) painted inside the lake
 # fonts:      file names in assets/fonts; title = lake name, label = state + coordinates,
-#             family = "The ___ Family" line, credit = OpenStreetMap credit
+#             family = "The ___ Family" line, credit = OpenStreetMap credit (if credit_on_front)
 # tracking:   extra space between letters, as a fraction of the font size
 # lines:      road widths by class, river/stream widths, lake outline, map frame
 # texture:    file in assets/textures, strength 0-1, and the colors it darkens/lightens toward
@@ -16,6 +16,7 @@ defaults:
     margin_top: 1.5
     map_bottom: 6.5         # map box runs from here to the top margin
     credit_y: 0.75
+    credit_on_front: false  # OSM credit goes on the back label, packaging and listing instead
     lake_padding: 0.10      # space around the lake, as a fraction of its larger side
     title_max_width: 13.0
   sizes:
