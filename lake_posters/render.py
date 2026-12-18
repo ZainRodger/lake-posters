@@ -1,0 +1,250 @@
+"""Draw the poster with matplotlib and export PNG + PDF."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.collections import LineCollection  # noqa: E402
+from matplotlib.colors import to_rgb  # noqa: E402
+from matplotlib.font_manager import FontProperties  # noqa: E402
+from matplotlib.ft2font import FT2Font  # noqa: E402
+from matplotlib.patches import PathPatch, Rectangle  # noqa: E402
+from matplotlib.path import Path as MplPath  # noqa: E402
+from matplotlib.textpath import TextPath  # noqa: E402
+from matplotlib.transforms import Affine2D  # noqa: E402
+from PIL import Image  # noqa: E402
+from shapely.geometry.polygon import orient  # noqa: E402
+
+from .geometry import as_polygons  # noqa: E402
+from .styles import FONT_DIR, TEXTURE_DIR  # noqa: E402
+
+try:
+    from matplotlib.ft2font import Kerning
+    _KERN = Kerning.DEFAULT
+except ImportError:  # older matplotlib
+    from matplotlib.ft2font import KERNING_DEFAULT as _KERN
+
+BASE_W = 18.0
+DPI = 300
+SIZES = {"18x24": (18.0, 24.0), "12x16": (12.0, 16.0)}
+
+Image.MAX_IMAGE_PIXELS = None
+
+
+def map_aspect(style: dict) -> float:
+    L = style["layout"]
+    return (BASE_W - 2 * L["margin_side"]) / (24.0 - L["margin_top"] - L["map_bottom"])
+
+
+# ---------- geometry -> matplotlib ----------
+
+def polygons_path(geom) -> MplPath | None:
+    verts, codes = [], []
+    for poly in as_polygons(geom):
+        poly = orient(poly, 1.0)
+        for ring in [poly.exterior, *poly.interiors]:
+            pts = list(ring.coords)
+            if len(pts) < 4:
+                continue
+            verts += pts
+            codes += [MplPath.MOVETO] + [MplPath.LINETO] * (len(pts) - 2) + [MplPath.CLOSEPOLY]
+    return MplPath(verts, codes) if verts else None
+
+
+def line_segments(lines) -> list[np.ndarray]:
+    out = []
+    for g in lines:
+        parts = g.geoms if hasattr(g, "geoms") else [g]
+        for p in parts:
+            if p.geom_type == "LineString" and len(p.coords) >= 2:
+                out.append(np.asarray(p.coords))
+    return out
+
+
+# ---------- text as vector outlines, with letter-spacing ----------
+
+class Typeset:
+    def __init__(self, fig, W):
+        self.fig, self.W = fig, W
+        self._fonts = {}
+
+    def _ft(self, fname):
+        if fname not in self._fonts:
+            self._fonts[fname] = FT2Font(str(FONT_DIR / fname))
+        return self._fonts[fname]
+
+    def width(self, text, fname, size, tracking=0.0) -> float:
+        """Advance width in points."""
+        ft = self._ft(fname)
+        ft.set_size(size, 72)
+        w, prev = 0.0, None
+        for ch in text:
+            gi = ft.get_char_index(ord(ch))
+            if prev is not None:
+                w += ft.get_kerning(prev, gi, _KERN) / 64.0
+            w += ft.load_char(ord(ch)).linearHoriAdvance / 65536.0
+            prev = gi
+        return w + tracking * size * max(len(text) - 1, 0)
+
+    def cap_height(self, fname, size) -> float:
+        fp = FontProperties(fname=str(FONT_DIR / fname), size=size)
+        ext = TextPath((0, 0), "H", prop=fp).get_extents()
+        return ext.y1  # points
+
+    def draw(self, text, fname, size, x_in, y_in, color, tracking=0.0, ha="center", zorder=4):
+        ft = self._ft(fname)
+        ft.set_size(size, 72)
+        fp = FontProperties(fname=str(FONT_DIR / fname), size=size)
+        total = self.width(text, fname, size, tracking)
+        x0 = {"center": -total / 2, "left": 0.0, "right": -total}[ha]
+        x, prev = x0, None
+        verts, codes = [], []
+        for ch in text:
+            gi = ft.get_char_index(ord(ch))
+            if prev is not None:
+                x += ft.get_kerning(prev, gi, _KERN) / 64.0
+            if not ch.isspace():
+                tp = TextPath((x, 0), ch, prop=fp)
+                if len(tp.vertices):
+                    verts.append(tp.vertices)
+                    codes.append(tp.codes)
+            x += ft.load_char(ord(ch)).linearHoriAdvance / 65536.0 + tracking * size
+            prev = gi
+        if not verts:
+            return
+        path = MplPath(np.concatenate(verts), np.concatenate(codes))
+        tr = Affine2D().scale(1 / 72).translate(x_in, y_in) + self.fig.dpi_scale_trans
+        self.fig.add_artist(PathPatch(path, transform=tr, facecolor=color, lw=0, zorder=zorder))
+
+
+# ---------- texture ----------
+
+def texture_overlay(fig, style):
+    tex = style.get("texture")
+    if not tex or not tex.get("file") or not tex.get("strength"):
+        return
+    t = np.asarray(Image.open(TEXTURE_DIR / tex["file"]).convert("L"), dtype=np.float32) / 255.0 - 0.5
+    dark, light = np.array(to_rgb(tex["dark"])), np.array(to_rgb(tex["light"]))
+    rgba = np.empty(t.shape + (4,), dtype=np.float32)
+    rgba[..., :3] = np.where(t[..., None] < 0, dark, light)
+    rgba[..., 3] = np.clip(np.abs(t) * 2 * tex["strength"], 0, 1)
+    ax = fig.add_axes([0, 0, 1, 1], zorder=10)
+    im = ax.imshow(rgba, extent=(0, 1, 0, 1), aspect="auto", interpolation="bilinear")
+    ax.set_axis_off()
+    return im
+
+
+# ---------- poster ----------
+
+def format_coords(lat: float, lon: float) -> str:
+    ns, ew = ("N" if lat >= 0 else "S"), ("E" if lon >= 0 else "W")
+    return f"{abs(lat):.4f}° {ns}   ·   {abs(lon):.4f}° {ew}"
+
+
+def _case(text, mode):
+    return text.upper() if mode == "upper" else text
+
+
+def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path) -> list[Path]:
+    W, H = SIZES[size_key]
+    s = W / BASE_W
+    L = {k: v * s if isinstance(v, (int, float)) else v for k, v in style["layout"].items()}
+    C, F, SZ, TR, LN = style["colors"], style["fonts"], style["sizes"], style["tracking"], style["lines"]
+    case = style.get("case", {})
+
+    fig = plt.figure(figsize=(W, H), dpi=DPI, facecolor=C["paper"])
+
+    # Map
+    mx, my = L["margin_side"], L["map_bottom"]
+    mw, mh = W - 2 * L["margin_side"], H - L["margin_top"] - L["map_bottom"]
+    ax = fig.add_axes([mx / W, my / H, mw / W, mh / H])
+    minx, miny, maxx, maxy = frame.bounds
+    ax.set_xlim(minx, maxx)
+    ax.set_ylim(miny, maxy)
+    ax.set_axis_off()
+    ax.add_patch(Rectangle((minx, miny), maxx - minx, maxy - miny, facecolor=C["land"], lw=0, zorder=0))
+
+    if ctx.water is not None:
+        p = polygons_path(ctx.water)
+        if p is not None:
+            ax.add_patch(PathPatch(p, facecolor=C["water"], lw=0, zorder=1))
+    for lines, key in ((ctx.rivers, "river"), (ctx.streams, "stream")):
+        segs = line_segments(lines)
+        if segs and LN.get(key):
+            ax.add_collection(LineCollection(segs, colors=C["water"], linewidths=LN[key] * s,
+                                             capstyle="round", joinstyle="round", zorder=1.5))
+
+    lake_path = polygons_path(lake.geom)
+    grad = style.get("lake_gradient")
+    if grad:
+        clip = PathPatch(lake_path, facecolor="none", lw=0, zorder=2)
+        ax.add_patch(clip)
+        cols = np.array([to_rgb(c) for c in grad])
+        n = 512
+        pos = np.linspace(0, 1, len(cols))
+        ramp = np.stack([np.interp(np.linspace(0, 1, n), pos, cols[:, i]) for i in range(3)], axis=-1)
+        lminx, lminy, lmaxx, lmaxy = lake.geom.bounds
+        im = ax.imshow(ramp[:, None, :], extent=(lminx, lmaxx, lminy, lmaxy), origin="upper",
+                       aspect="auto", interpolation="bicubic", zorder=2)
+        im.set_clip_path(clip)
+        ax.set_xlim(minx, maxx)
+        ax.set_ylim(miny, maxy)
+    else:
+        ax.add_patch(PathPatch(lake_path, facecolor=C["lake"], lw=0, zorder=2))
+    if LN.get("lake_outline"):
+        ax.add_patch(PathPatch(lake_path, facecolor="none", edgecolor=style.get("outline_color", C["lake"]),
+                               lw=LN["lake_outline"] * s, zorder=2.5))
+
+    for z, cls in ((3.0, "minor"), (3.1, "mid"), (3.2, "major")):
+        segs = line_segments(ctx.roads[cls])
+        if segs:
+            ax.add_collection(LineCollection(segs, colors=C[f"road_{cls}"], linewidths=LN[f"road_{cls}"] * s,
+                                             capstyle="round", joinstyle="round", zorder=z))
+
+    if LN.get("frame"):
+        fig.add_artist(Rectangle((mx / W, my / H), mw / W, mh / H, transform=fig.transFigure,
+                                 fill=False, edgecolor=C["frame"], lw=LN["frame"] * s, zorder=5))
+
+    # Title block
+    ts = Typeset(fig, W)
+    title = _case(lake.name, case.get("title"))
+    title_size = SZ["title"] * s
+    tw = ts.width(title, F["title"], title_size, TR["title"]) / 72
+    if tw > L["title_max_width"]:
+        title_size *= L["title_max_width"] / tw
+
+    rows = [  # text, font key, size, tracking, color, gap above (in, at 18x24)
+        (title, "title", title_size, TR["title"], C["text"], 0),
+        (_case(state_name, case.get("label")), "label", SZ["label"] * s, TR["label"], C["text"], 0.42),
+        (format_coords(lake.lat, lake.lon), "coords", SZ["coords"] * s, TR["coords"], C["muted"], 0.2),
+    ]
+    if family:
+        rows.append((family, "family", SZ["family"] * s, 0.0, C["text"], 0.55))
+
+    heights = [ts.cap_height(F[k], size) / 72 for _, k, size, *_ in rows]
+    total = sum(heights) + sum(r[5] * s for r in rows)
+    top_space, bottom_space = my - 0.35 * s, L["credit_y"] + 0.3 * s
+    y = (top_space + bottom_space) / 2 + total / 2
+    for (text, k, size, trk, color, gap), h in zip(rows, heights):
+        y -= gap * s + h
+        ts.draw(text, F[k], size, W / 2, y, color, tracking=trk)
+
+    ts.draw("© OpenStreetMap contributors", F["credit"], SZ["credit"] * s,
+            W - L["margin_side"], L["credit_y"], C["muted"], tracking=0.04, ha="right")
+
+    tex_im = texture_overlay(fig, style)
+
+    out_base.parent.mkdir(parents=True, exist_ok=True)
+    png, pdf = out_base.with_suffix(".png"), out_base.with_suffix(".pdf")
+    fig.savefig(png, dpi=DPI, facecolor=C["paper"])
+    if tex_im is not None:
+        # Embed the texture at its own resolution in the PDF instead of resampling to 300 DPI.
+        tex_im.set_interpolation("none")
+    fig.savefig(pdf, dpi=DPI, facecolor=C["paper"])
+    plt.close(fig)
+    Image.open(png).convert("RGB").save(png, dpi=(DPI, DPI), optimize=False)
+    return [png, pdf]
