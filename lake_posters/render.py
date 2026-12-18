@@ -16,11 +16,11 @@ from matplotlib.patches import PathPatch, Rectangle  # noqa: E402
 from matplotlib.path import Path as MplPath  # noqa: E402
 from matplotlib.textpath import TextPath  # noqa: E402
 from matplotlib.transforms import Affine2D  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageFilter  # noqa: E402
 from shapely.geometry.polygon import orient  # noqa: E402
 
 from .geometry import as_polygons  # noqa: E402
-from .styles import FONT_DIR, TEXTURE_DIR  # noqa: E402
+from .styles import FONT_DIR, ROOT, TEXTURE_DIR  # noqa: E402
 
 try:
     from matplotlib.ft2font import Kerning
@@ -123,19 +123,52 @@ class Typeset:
 
 # ---------- texture ----------
 
-def texture_overlay(fig, style):
+TEXTURE_STD = 0.085  # contrast of the original procedural paper.png, used to match generated textures
+PDF_TEXTURE_MAX_W = 2700  # px; keeps PDFs small (150 DPI grain at 18x24), the PNG keeps full resolution
+
+
+def _texture_path(name: str) -> Path:
+    """'paper.png' -> assets/textures; 'textures/linen.png' (any path) -> relative to the repo."""
+    p = Path(name)
+    return p if p.is_absolute() else (ROOT / p if len(p.parts) > 1 else TEXTURE_DIR / p)
+
+
+def load_texture(name: str, size: tuple[int, int]) -> np.ndarray:
+    """Texture as fine detail in [-0.5, 0.5] around 0, resized to `size` (w, h).
+
+    Grayscale files are used as-is (128 = neutral). Color files (e.g. Gemini scans of
+    real paper) lose their overall tone and keep only the fine structure, scaled to
+    the same contrast, so each style's own paper color still shows through.
+    """
+    img = Image.open(_texture_path(name))
+    if img.mode == "L":
+        g = img.resize(size, Image.BILINEAR) if img.size != size else img
+        return np.asarray(g, dtype=np.float32) / 255.0 - 0.5
+    g = img.convert("L").resize(size, Image.LANCZOS)
+    low = g.filter(ImageFilter.GaussianBlur(radius=max(size) / 80))
+    d = np.asarray(g, dtype=np.float32) - np.asarray(low, dtype=np.float32)
+    return np.clip(d * (TEXTURE_STD / (d.std() + 1e-6)), -0.5, 0.5)
+
+
+def _texture_rgba(t: np.ndarray, tex: dict) -> np.ndarray:
+    dark, light = np.array(to_rgb(tex["dark"])), np.array(to_rgb(tex["light"]))
+    rgba = np.empty(t.shape + (4,), dtype=np.uint8)
+    rgba[..., :3] = (np.where(t[..., None] < 0, dark, light) * 255).astype(np.uint8)
+    rgba[..., 3] = (np.clip(np.abs(t) * 2 * tex["strength"], 0, 1) * 255).astype(np.uint8)
+    return rgba
+
+
+def texture_overlay(fig, style, W, H):
     tex = style.get("texture")
     if not tex or not tex.get("file") or not tex.get("strength"):
-        return
-    t = np.asarray(Image.open(TEXTURE_DIR / tex["file"]).convert("L"), dtype=np.float32) / 255.0 - 0.5
-    dark, light = np.array(to_rgb(tex["dark"])), np.array(to_rgb(tex["light"]))
-    rgba = np.empty(t.shape + (4,), dtype=np.float32)
-    rgba[..., :3] = np.where(t[..., None] < 0, dark, light)
-    rgba[..., 3] = np.clip(np.abs(t) * 2 * tex["strength"], 0, 1)
+        return None, None
+    t = load_texture(tex["file"], (int(W * DPI), int(H * DPI)))
     ax = fig.add_axes([0, 0, 1, 1], zorder=10)
-    im = ax.imshow(rgba, extent=(0, 1, 0, 1), aspect="auto", interpolation="bilinear")
+    im = ax.imshow(_texture_rgba(t, tex), extent=(0, 1, 0, 1), aspect="auto", interpolation="nearest")
     ax.set_axis_off()
-    return im
+    pw = min(PDF_TEXTURE_MAX_W, t.shape[1])
+    pdf_t = np.asarray(Image.fromarray(t).resize((pw, int(pw * t.shape[0] / t.shape[1])), Image.BILINEAR))
+    return im, _texture_rgba(pdf_t, tex)
 
 
 # ---------- poster ----------
@@ -236,13 +269,14 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
     ts.draw("© OpenStreetMap contributors", F["credit"], SZ["credit"] * s,
             W - L["margin_side"], L["credit_y"], C["muted"], tracking=0.04, ha="right")
 
-    tex_im = texture_overlay(fig, style)
+    tex_im, pdf_tex = texture_overlay(fig, style, W, H)
 
     out_base.parent.mkdir(parents=True, exist_ok=True)
     png, pdf = out_base.with_suffix(".png"), out_base.with_suffix(".pdf")
     fig.savefig(png, dpi=DPI, facecolor=C["paper"])
     if tex_im is not None:
         # Embed the texture at its own resolution in the PDF instead of resampling to 300 DPI.
+        tex_im.set_data(pdf_tex)
         tex_im.set_interpolation("none")
     fig.savefig(pdf, dpi=DPI, facecolor=C["paper"])
     plt.close(fig)
