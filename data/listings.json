@@ -36,6 +36,40 @@
       "18x24 in|Enhanced Matte": 44.99,
       "18x24 in|Premium Luster": 47.99
     },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150389899,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150390062,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150390148,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150390215,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
     "room_photo": true,
     "skus": [
       "LL-63730-CN-1216-M",
@@ -55,6 +89,7 @@
       "LL-63730-SS-1824-M",
       "LL-63730-SS-1824-L"
     ],
+    "state": "active",
     "style_images": {
       "Classic Navy": 9067396030,
       "Pine": 9067396144,
@@ -63,6 +98,7 @@
     },
     "text_version": 2,
     "title": "Lake Winnipesaukee Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4643857568/lake-winnipesaukee-map-print-unframed",
     "variation_images_done": true
   }
 }
