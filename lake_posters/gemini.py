@@ -141,13 +141,17 @@ def call(job: str, item: str, model: str, prompt: str, images: list[Image.Image]
             r = client().interactions.create(**kwargs)
             break
         except Exception as e:  # noqa: BLE001
-            msg = str(e)
-            if attempt < 2 and re.search(r"\b(429|500|503|504)\b|timeout|deadline", msg, re.I):
+            msg = f"{type(e).__name__}: {e}"
+            dropped = re.search(r"connection|reset|disconnect|timeout|deadline", msg, re.I)
+            # A request rejected outright is not billed. One whose connection dropped may have been
+            # generated and billed anyway, so it is logged at the estimate to keep the cap safe.
+            _log({**row, "input_tokens": 0, "output_text_tokens": 0, "output_image_tokens": 0,
+                  "cost_usd": f"{est:.5f}" if dropped else "0",
+                  "cost_basis": "estimate, connection dropped" if dropped else "failed, not billed",
+                  "status": f"error: {msg[:120]}"})
+            if attempt < 2 and (dropped or re.search(r"\b(429|500|503|504)\b", msg)):
                 time.sleep(10 * (attempt + 1))
                 continue
-            # A failed request is not billed as output; log it at zero so the record is complete.
-            _log({**row, "input_tokens": 0, "output_text_tokens": 0, "output_image_tokens": 0,
-                  "cost_usd": "0", "cost_basis": "failed", "status": f"error: {msg[:120]}"})
             raise
     if r.usage:
         cost, toks = actual_cost(model, r.usage, image_size)
@@ -210,7 +214,15 @@ MOCKUP_RULES = (
 
 
 def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
-    from .mockcheck import check_mockup
+    """Generate a room photo, check it, then put the real poster pixels back into it.
+
+    1. The geometric check runs on Gemini's raw photo: it rejects a print that is covered, cropped,
+       redrawn or simplified, or whose title lines are missing or changed.
+    2. composite() replaces the print area with the actual poster, keeping the photo's lighting, so
+       small details the model tends to redraw (the coordinates) are exactly as rendered.
+    3. The vision model then reads the final photo's text (compared with the poster's saved text in
+       code) and compares the maps."""
+    from .mockcheck import check_mockup, composite, locate
 
     aspect, scene = ROOMS[room]
     art = Image.open(poster)
@@ -219,18 +231,18 @@ def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
     out = MOCKUP_OUT / poster.parent.name
     out.mkdir(parents=True, exist_ok=True)
     rejected = out / "rejected"
-    for n in range(1, attempts + 1):
+    name = f"{poster.stem}_{room}"
+    for n, raw in _tries(poster, room, aspect, scene, art, out, rejected, name, attempts):
         item = f"{poster.stem}:{room}:try{n}"
-        r = call("mockup", item, IMAGE_MODEL, f"{MOCKUP_RULES} Scene: {scene}.", images=[art],
-                 image_size="2K", aspect=aspect)
-        mock = output_image(r).convert("RGB")
-        ok, report = check_mockup(art, mock)
+        ok, report = check_mockup(art, raw)
+        mock = raw
         if ok:
-            ok, why = vision_check(art, mock, item, expected)
+            mock = composite(art, raw, locate(art, raw)[0])
+            report["composited"] = True
+            ok, why = vision_check(art, mock, item, expected, composited=True)
             report["vision"] = why
             if not ok:
                 report["reason"] = "vision check: " + "; ".join(json.loads(why)["problems"])
-        name = f"{poster.stem}_{room}"
         if ok:
             path = out / f"{name}.jpg"
             mock.save(path, quality=92)
@@ -238,7 +250,7 @@ def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
             print(f"  ok   {path.relative_to(ROOT)}  {report['summary']}")
             return path
         rejected.mkdir(exist_ok=True)
-        mock.save(rejected / f"{name}_try{n}.jpg", quality=85)
+        raw.save(rejected / f"{name}_try{n}.jpg", quality=85)
         (rejected / f"{name}_try{n}.json").write_text(json.dumps(report, indent=2))
         print(f"  REJECTED {name} try {n}: {report.get('reason')}")
     return None
@@ -258,7 +270,7 @@ def _norm(s: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", s.upper())
 
 
-def compare_text(expected: list[str], seen: list[str]) -> list[str]:
+def compare_text(expected: list[str], seen: list[str], check_coords: bool = True) -> list[str]:
     """Problems found comparing the poster's real text with what was read off the photo.
     Title, state and family line are large and must be read exactly. The coordinates are often too
     small to read in a room photo: unreadable is fine, but different digits are not."""
@@ -268,6 +280,8 @@ def compare_text(expected: list[str], seen: list[str]) -> list[str]:
     for line in expected:
         e = _norm(line)
         if "°" in line:  # coordinates
+            if not check_coords:  # pasted back from the real poster; a misread is the reader's error
+                continue
             digits = re.sub(r"\D", "", e)
             seen_digits = [re.sub(r"\D", "", x) for x in readable if len(re.sub(r"\D", "", x)) >= 4]
             if seen_digits and digits not in seen_digits and digits not in "".join(seen_digits):
@@ -277,7 +291,35 @@ def compare_text(expected: list[str], seen: list[str]) -> list[str]:
     return problems
 
 
-def vision_check(art: Image.Image, mock: Image.Image, item: str, expected: list[str] | None) -> tuple[bool, str]:
+def _tries(poster, room, aspect, scene, art, out, rejected, name, attempts):
+    """Photos to try, in order: earlier photos worth re-checking now that the print is pasted back
+    (accepted before compositing existed, or rejected only for misdrawn coordinates), then new ones."""
+    reuse = []
+    prev = out / f"{name}.json"
+    if prev.exists() and not json.loads(prev.read_text()).get("composited"):
+        rejected.mkdir(exist_ok=True)  # set aside; it comes back only if it passes again
+        prev.rename(rejected / f"{name}_pre.json")
+        (out / f"{name}.jpg").rename(rejected / f"{name}_pre.jpg")
+        reuse.append(rejected / f"{name}_pre.jpg")
+    for js in sorted(rejected.glob(f"{name}_try*.json")):
+        rep = json.loads(js.read_text())
+        if rep.get("reason", "").startswith("vision check: coordinates") and not rep.get("reused"):
+            rep["reused"] = True
+            js.write_text(json.dumps(rep, indent=2))
+            reuse.append(js.with_suffix(".jpg"))
+    for f in reuse:
+        print(f"  re-checking earlier photo {f.name}")
+        yield f"-{f.stem.rsplit('_', 1)[1]}-recheck", Image.open(f).convert("RGB")
+    used = len([f for f in rejected.glob(f"{name}_try*.jpg") if f.stem.rsplit("try", 1)[1].isdigit()]) \
+        if rejected.exists() else 0
+    for n in range(used + 1, used + attempts + 1):
+        r = call("mockup", f"{poster.stem}:{room}:try{n}", IMAGE_MODEL, f"{MOCKUP_RULES} Scene: {scene}.",
+                 images=[art], image_size="2K", aspect=aspect)
+        yield n, output_image(r).convert("RGB")
+
+
+def vision_check(art: Image.Image, mock: Image.Image, item: str, expected: list[str] | None,
+                 composited: bool = False) -> tuple[bool, str]:
     """Second opinion from a vision model. Text: it transcribes the framed print from the photo alone
     (it never sees the original, so it cannot copy it) and the code compares that with the real text.
     Map: it compares the framed print with the original."""
@@ -293,7 +335,7 @@ def vision_check(art: Image.Image, mock: Image.Image, item: str, expected: list[
         "shape and islands, same shoreline detail, same road pattern, same colors. Ignore lighting, "
         "perspective, frame, mat and the text. Reply with JSON only: "
         '{"same_map": true|false, "problems": "..."}'), [art, mock])
-    problems = compare_text(expected, seen) if expected else []
+    problems = compare_text(expected, seen, check_coords=not composited) if expected else []
     if not expected:
         problems.append("no saved poster text to compare against (re-render the poster)")
     if not seen:
@@ -321,6 +363,7 @@ def main(argv=None) -> int:
     m.add_argument("--poster", action="append", type=Path)
     m.add_argument("--room", action="append", choices=list(ROOMS))
     m.add_argument("--attempts", type=int, default=2, help="tries per room before giving up")
+    m.add_argument("--redo", action="store_true", help="regenerate mockups that already exist")
     sub.add_parser("spend")
     a = ap.parse_args(argv)
     try:
@@ -334,6 +377,9 @@ def main(argv=None) -> int:
             failed = []
             for p in posters:
                 for room in a.room or list(ROOMS):
+                    done = MOCKUP_OUT / p.parent.name / f"{p.stem}_{room}.json"
+                    if not a.redo and done.exists() and json.loads(done.read_text()).get("composited"):
+                        continue
                     if make_mockup(p, room, a.attempts) is None:
                         failed.append(f"{p.name}:{room}")
             if failed:

@@ -139,24 +139,67 @@ def _detail(x, y0, y1, x0, x1):
     return float(np.abs(b - cv2.GaussianBlur(b, (0, 0), 1.5)).mean())
 
 
-def check_mockup(art: Image.Image, mock: Image.Image) -> tuple[bool, dict]:
+def locate(art: Image.Image, mock: Image.Image) -> tuple[np.ndarray | None, int, str]:
+    """Homography from the poster (at REF_W x REF_H) into the photo, its inlier count, or a reason."""
     ref = _gray(art, (REF_W, REF_H))
     mk = _gray(mock)
     sift = cv2.SIFT_create(nfeatures=6000)
     k1, d1 = sift.detectAndCompute(ref.astype(np.uint8), None)
     k2, d2 = sift.detectAndCompute(mk.astype(np.uint8), None)
     if d1 is None or d2 is None:
-        return False, {"reason": "no features", "summary": ""}
+        return None, 0, "no features"
     good = [m for m, n in (p for p in cv2.BFMatcher().knnMatch(d1, d2, k=2) if len(p) == 2)
             if m.distance < 0.75 * n.distance]
     if len(good) < MIN_INLIERS:
-        return False, {"reason": f"print not found in photo ({len(good)} matches)", "summary": ""}
+        return None, 0, f"print not found in photo ({len(good)} matches)"
     src = np.float32([k1[m.queryIdx].pt for m in good])
     dst = np.float32([k2[m.trainIdx].pt for m in good])
     H, mask = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
     inliers = int(mask.sum()) if mask is not None else 0
     if H is None or inliers < MIN_INLIERS:
-        return False, {"reason": f"print not found reliably ({inliers} inliers)", "summary": ""}
+        return None, inliers, f"print not found reliably ({inliers} inliers)"
+    return H, inliers, ""
+
+
+def composite(art: Image.Image, mock: Image.Image, H: np.ndarray | None = None) -> Image.Image:
+    """Put the real poster pixels back into the photo where the generated print is, keeping the
+    photo's lighting (a smooth per-channel shading map). The map and text are then exactly as
+    rendered, whatever the image model did to small details like the coordinates."""
+    if H is None:
+        H, _, why = locate(art, mock)
+        if H is None:
+            raise ValueError(why)
+    photo = np.asarray(mock.convert("RGB"), np.float32)
+    ph, pw = photo.shape[:2]
+    corners = cv2.perspectiveTransform(np.float32([[0, 0], [REF_W, 0], [REF_W, REF_H], [0, REF_H]])[None], H)[0]
+    shown_h = max(np.linalg.norm(corners[3] - corners[0]), np.linalg.norm(corners[2] - corners[1]))
+    # Downsample the poster to about twice its size in the photo first, so the warp doesn't alias.
+    k = min(1.0, 2 * shown_h / art.height)
+    src = art.convert("RGB").resize((max(1, round(art.width * k)), max(1, round(art.height * k))), Image.LANCZOS)
+    S = np.diag([REF_W / src.width, REF_H / src.height, 1.0])
+    Hs = H @ S
+    warped = cv2.warpPerspective(np.asarray(src, np.float32), Hs, (pw, ph), flags=cv2.INTER_AREA
+                                 if k < 0.5 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    mask = cv2.warpPerspective(np.ones(src.size[::-1], np.float32), Hs, (pw, ph), flags=cv2.INTER_LINEAR)
+    mask = cv2.erode(mask, np.ones((3, 3), np.uint8))
+    sigma = max(3.0, shown_h / 40)
+    shade = (cv2.GaussianBlur(photo * mask[..., None], (0, 0), sigma) /
+             (cv2.GaussianBlur(warped * mask[..., None], (0, 0), sigma) + 1e-3))
+    shade = np.clip(np.nan_to_num(shade, nan=1.0), 0.3, 2.0)
+    lit = np.clip(warped * shade, 0, 255)
+    # Match the photo's softness so the print doesn't look pasted on.
+    lit = cv2.GaussianBlur(lit, (0, 0), 0.35)
+    a = cv2.GaussianBlur(mask, (0, 0), 0.7)[..., None]
+    out = photo * (1 - a) + lit * a
+    return Image.fromarray(out.round().astype(np.uint8))
+
+
+def check_mockup(art: Image.Image, mock: Image.Image) -> tuple[bool, dict]:
+    ref = _gray(art, (REF_W, REF_H))
+    mk = _gray(mock)
+    H, inliers, why = locate(art, mock)
+    if H is None:
+        return False, {"reason": why, "summary": ""}
 
     corners = cv2.perspectiveTransform(np.float32([[0, 0], [REF_W, 0], [REF_W, REF_H], [0, REF_H]])[None], H)[0]
     area = cv2.contourArea(corners)

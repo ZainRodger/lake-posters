@@ -18,12 +18,26 @@ from .osm import ROAD_CLASSES, USER_AGENT
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "cache" / "geofabrik"
 
-# States served from a local extract, with mirrors tried in order. Everything else uses Overpass.
+# States served from a local extract: (index name, mirrors tried in order). Everything else uses
+# Overpass. The OSM France mirror has no single-state files for WI, MN or NH, so those (and NY,
+# to share one index with NH) come from its regional extracts.
+_MIDWEST = ["https://download.openstreetmap.fr/extracts/north-america/us-midwest-latest.osm.pbf"]
+_NORTHEAST = ["https://download.openstreetmap.fr/extracts/north-america/us-northeast-latest.osm.pbf"]
 EXTRACTS = {
-    "US-MI": [
+    "US-MI": ("US-MI", [
         "https://download.geofabrik.de/north-america/us/michigan-latest.osm.pbf",
         "https://download.openstreetmap.fr/extracts/north-america/us-midwest/michigan-latest.osm.pbf",
-    ],
+    ]),
+    "US-WI": ("us-midwest", _MIDWEST),
+    "US-MN": ("us-midwest", _MIDWEST),
+    "US-NY": ("us-northeast", _NORTHEAST),
+    "US-NH": ("us-northeast", _NORTHEAST),
+}
+# Rough state boxes (south, west, north, east) to keep same-named lakes of a regional extract apart.
+STATE_BBOX = {
+    "US-MI": (41.69, -90.42, 48.31, -82.12), "US-WI": (42.49, -92.89, 47.31, -86.25),
+    "US-MN": (43.50, -97.24, 49.38, -89.49), "US-NY": (40.50, -79.76, 45.02, -71.85),
+    "US-NH": (42.70, -72.56, 45.31, -70.61),
 }
 
 ROADS = set(ROAD_CLASSES.split("|"))
@@ -39,6 +53,17 @@ def _download(urls: list[str]) -> Path:
     path = CACHE_DIR / urls[0].rsplit("/", 1)[1]
     if path.exists():
         return path
+    pre = CACHE_DIR / "regions" / path.name  # fetched ahead of time (e.g. with curl -C - for big files)
+    if pre.exists() and pre.with_name(path.name.replace("-latest.osm.pbf", ".osm.pbf.md5")).exists():
+        want = pre.with_name(path.name.replace("-latest.osm.pbf", ".osm.pbf.md5")).read_text()[:32]
+        md5 = hashlib.md5()
+        with open(pre, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 24), b""):
+                md5.update(chunk)
+        if md5.hexdigest() == want.lower():
+            pre.rename(path)
+            return path
+        raise RuntimeError(f"{pre} does not match its published checksum; delete it and retry")
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     errors = []
@@ -75,6 +100,16 @@ def _published_md5(url: str) -> str | None:
     return None
 
 
+def node_store(pbf: Path) -> str:
+    """Node-location storage for pyosmium: in memory for a state file, on disk for a region file
+    (a 3 GB regional extract runs a 15 GB machine out of memory otherwise)."""
+    if pbf.stat().st_size < 1_000_000_000:
+        return "flex_mem"
+    tmp = pbf.with_suffix(".nodes")
+    tmp.unlink(missing_ok=True)
+    return f"sparse_file_array,{tmp}"
+
+
 def _build_index(pbf: Path, db_path: Path) -> None:
     import osmium  # imported here so Overpass-only use doesn't need it
 
@@ -108,7 +143,7 @@ def _build_index(pbf: Path, db_path: Path) -> None:
 
     area_filter = osmium.filter.TagFilter(("natural", "water"), ("waterway", "riverbank"))
     fp = (osmium.FileProcessor(str(pbf))
-          .with_locations()
+          .with_locations(node_store(pbf))
           .with_areas(area_filter)
           .with_filter(osmium.filter.KeyFilter("natural", "waterway", "highway")))
     water_rels: dict[int, list[tuple[int, str]]] = {}  # relation id -> [(way id, role)]
@@ -147,7 +182,7 @@ def _build_index(pbf: Path, db_path: Path) -> None:
             for wid, role in members:
                 wanted[wid] = (rid, role or "outer")
     if wanted:
-        for obj in osmium.FileProcessor(str(pbf), osmium.osm.NODE | osmium.osm.WAY).with_locations():
+        for obj in osmium.FileProcessor(str(pbf), osmium.osm.NODE | osmium.osm.WAY).with_locations(node_store(pbf)):
             if obj.is_way() and obj.id in wanted:
                 rid, role = wanted[obj.id]
                 try:
@@ -160,12 +195,13 @@ def _build_index(pbf: Path, db_path: Path) -> None:
     db.commit()
     db.close()
     tmp.rename(db_path)
+    pbf.with_suffix(".nodes").unlink(missing_ok=True)
     print(f"  indexed {n:,} features in {time.time() - t0:.0f}s", flush=True)
 
 
 def _db(state_iso: str) -> sqlite3.Connection:
-    urls = EXTRACTS[state_iso]
-    db_path = CACHE_DIR / f"{state_iso}.sqlite"
+    key, urls = EXTRACTS[state_iso]
+    db_path = CACHE_DIR / f"{key}.sqlite"
     if db_path.exists():
         db = sqlite3.connect(db_path)
         if db.execute("PRAGMA user_version").fetchone()[0] == INDEX_VERSION:
@@ -185,7 +221,14 @@ def find_lake(name: str, state_iso: str) -> list[dict]:
     db = _db(state_iso)
     rows = db.execute("SELECT ref, kind, sub, geom FROM feat WHERE kind='water' AND name=?",
                       (name.lower(),)).fetchall()
-    return [_feature(*r) for r in rows]
+    feats = [_feature(*r) for r in rows]
+    s, w, n, e = STATE_BBOX.get(state_iso, (-90, -180, 90, 180))
+    inside = []
+    for f in feats:
+        p = f["geom"].representative_point()
+        if s <= p.y <= n and w <= p.x <= e:
+            inside.append(f)
+    return inside
 
 
 def fetch_bbox(state_iso: str, bbox: tuple[float, float, float, float]) -> list[dict]:
