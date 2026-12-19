@@ -1,0 +1,343 @@
+"""Publish lakes to Etsy and route their orders to Printful.
+
+    python -m lake_posters.publish etsy  <lake-slug> [...]   # create + activate the Etsy listing
+    python -m lake_posters.publish files <lake-slug> [...]   # put the 8 print files in Printful's library
+    python -m lake_posters.publish link  <lake-slug> [...]   # map Printful sync variants -> catalog variant + file
+    python -m lake_posters.publish live  <lake-slug> [...]   # all of the above, then delete the file branch
+    python -m lake_posters.publish status
+
+Route (Printful API docs, read 2026-12-19): the Products API "will never support creating and managing
+products in external platforms", so listings are created with the Etsy API. Printful imports them as
+Sync Products (seconds to hours later); PUT /sync/variant/{id} then assigns each one a catalog variant
+and print file, and Printful imports and fulfils orders for synced variants.
+
+Print files must reach Printful by public URL (data: URLs are refused; Etsy's CDN caps photos at
+3000 px, i.e. 125 DPI at 18x24). printfile_jpegs() writes one 5400x7200 JPEG per style to
+output/printfiles/<lake>/ for upload to a public host; PRINT_URLS (data/print_urls.json) maps each to
+its URL. The 12x16 renders are the 18x24 layout scaled (same 3:4 ratio; mean pixel difference
+1.6/255), so one file per style serves both sizes.
+
+State: data/listings.json (listing ids, SKUs, Printful file ids). Never creates or edits orders,
+and never touches billing or payment settings.
+"""
+from __future__ import annotations
+
+import io
+import json
+import sys
+import time
+from pathlib import Path
+
+import requests
+from PIL import Image  # noqa: E402
+
+from . import etsy
+from .listings import STYLE_ORDER, lake_info, make_description, make_tags, make_title, pick_mockups
+from .pricing import VARIANTS, _pf, load as load_prices
+from .styles import ROOT, slug
+
+OUTPUT = ROOT / "output"
+MOCKS = OUTPUT / "mockups"
+STATE = ROOT / "data" / "listings.json"
+SHOP = json.loads((ROOT / "data" / "etsy_shop.json").read_text())
+TAXONOMY_ID = 2078  # Art & Collectibles > Prints > Digital Prints
+PROP_STYLE, PROP_SIZE, PROP_PAPER = 513, 514, 516  # Custom1-3 (510 Style and 500 Finish are deprecated)
+STYLE_CODE = {"Classic Navy": "CN", "Sandbar": "SB", "Pine": "PI", "Sunset": "SS"}
+SIZE_CODE = {"12x16 in": "1216", "18x24 in": "1824"}
+PAPER_CODE = {"Enhanced Matte": "M", "Premium Luster": "L"}
+QUANTITY = 999
+
+
+def load_state() -> dict:
+    return json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def save_state(st: dict) -> None:
+    STATE.write_text(json.dumps(st, indent=2, sort_keys=True))
+
+
+def sku(lake_id: str, style: str, size: str, paper: str) -> str:
+    return f"LL-{lake_id}-{STYLE_CODE[style]}-{SIZE_CODE[size]}-{PAPER_CODE[paper]}"
+
+
+def lake_id(lake_slug: str) -> str:
+    """Short stable id: the OSM relation/way number from the render sidecar or ranking."""
+    import csv
+    for r in csv.DictReader(open(ROOT / "data" / "lake_ranking.csv")):
+        if slug(r["lake"]) == lake_slug:
+            return r["osm_ref"].split("/")[1]
+    raise KeyError(lake_slug)
+
+
+def poster(lake_slug: str, style: str, size: str) -> Path:
+    return OUTPUT / lake_slug / f"{lake_slug}_{slug(style)}_{size.split()[0]}.png"
+
+
+def photo_jpeg(path: Path) -> bytes:
+    """Flat listing photo: the poster at Etsy's 3000 px maximum."""
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((3000, 3000), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+PRINT_URLS = ROOT / "data" / "print_urls.json"
+
+
+def printfile_jpegs(lake_slug: str) -> list[Path]:
+    """One full-resolution print file per style (18x24 in at 300 DPI), for the public host."""
+    out = OUTPUT / "printfiles" / lake_slug
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for style in STYLE_ORDER:
+        src = poster(lake_slug, style, "18x24 in")
+        dst = out / f"{lake_slug}_{slug(style)}_18x24.jpg"
+        if src.exists() and not dst.exists():
+            Image.open(src).convert("RGB").save(dst, "JPEG", quality=95, subsampling=0, dpi=(300, 300))
+        if dst.exists():
+            paths.append(dst)
+    return paths
+
+
+# ---------------- Etsy ----------------
+
+def inventory(lake_slug: str, styles: list[str], lid: str) -> dict:
+    prices = load_prices()
+    products = []
+    for style in styles:
+        for size in SIZE_CODE:
+            for paper in PAPER_CODE:
+                products.append({
+                    "sku": sku(lid, style, size, paper),
+                    "property_values": [
+                        {"property_id": PROP_STYLE, "property_name": "Style", "value_ids": [], "values": [style]},
+                        {"property_id": PROP_SIZE, "property_name": "Size", "value_ids": [], "values": [size]},
+                        {"property_id": PROP_PAPER, "property_name": "Paper", "value_ids": [], "values": [paper]}],
+                    "offerings": [{"price": prices[(size, paper)], "quantity": QUANTITY, "is_enabled": True,
+                                   "readiness_state_id": SHOP["readiness_state_id"]}]})
+    return {"products": products, "price_on_property": [PROP_STYLE, PROP_SIZE, PROP_PAPER],
+            "quantity_on_property": [], "sku_on_property": [PROP_STYLE, PROP_SIZE, PROP_PAPER],
+            "readiness_state_on_property": []}
+
+
+def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
+    st = load_state()
+    rec = st.get(lake_slug, {})
+    info = lake_info(lake_slug)
+    styles = [s for s in STYLE_ORDER if s in info["styles"]]
+    lead, mocks = pick_mockups(lake_slug, "Classic Navy")
+    if len(mocks) < 3:  # fewer accepted mockups (failed checks or the Gemini cap): publish with what there is
+        mocks = [m for m in (MOCKS / lake_slug).glob(f"{lake_slug}_classic-navy_18x24_*.jpg")] if (MOCKS / lake_slug).exists() else []
+        rec["mockups_short"] = 3 - len(mocks)
+    for style in styles:
+        for size in SIZE_CODE:
+            if not poster(lake_slug, style, size).exists():
+                raise RuntimeError(f"{lake_slug}: missing {poster(lake_slug, style, size).name}")
+    lid = lake_id(lake_slug)
+    sid = SHOP["shop_id"]
+    prices = load_prices()
+
+    if not rec.get("listing_id"):
+        res = etsy.call("POST", f"/shops/{sid}/listings", data={
+            "quantity": QUANTITY, "title": make_title(info), "description": make_description(info, styles),
+            "price": min(prices.values()), "who_made": "i_did", "when_made": "made_to_order",
+            "taxonomy_id": TAXONOMY_ID, "is_supply": "false", "type": "physical",
+            "shipping_profile_id": SHOP["shipping_profile_id"], "return_policy_id": SHOP["return_policy_id"],
+            "readiness_state_id": SHOP["readiness_state_id"],
+            "production_partner_ids": ",".join(str(i) for i in SHOP["production_partner_ids"]),
+            "tags": ",".join(make_tags(info)), "materials": "Paper,Archival ink",
+            "should_auto_renew": "true", "is_customizable": "true", "is_taxable": "true",
+            "item_dimensions_unit": "in"})
+        rec = {"listing_id": res["listing_id"], "lake_id": lid, "title": res["title"]}
+        st[lake_slug] = rec
+        save_state(st)
+    listing_id = rec["listing_id"]
+
+    if not rec.get("images_done"):
+        existing = etsy.call("GET", f"/listings/{listing_id}/images")["count"]
+        photos = [(m.name, m.read_bytes(), f"{info['name']} map print, Classic Navy style, framed in a "
+                   f"{m.stem.rsplit('_', 1)[1].replace('-', ' ')}") for m in mocks]
+        photos += [(f"{lake_slug}_{slug(s)}.jpg", photo_jpeg(poster(lake_slug, s, "18x24 in")),
+                    f"{info['name']}, {info['state']} map print in the {s} style. Map data OpenStreetMap contributors.")
+                   for s in styles]
+        for rank, (name, data, alt) in enumerate(photos[existing:], existing + 1):
+            etsy.call("POST", f"/shops/{sid}/listings/{listing_id}/images",
+                      files={"image": (name, data, "image/jpeg")}, data={"rank": rank, "alt_text": alt[:500]})
+        rec["images_done"] = True
+        save_state(st)
+
+    if not rec.get("inventory_done"):
+        etsy.call("PUT", f"/listings/{listing_id}/inventory", params={"max_variations_supported": "3"},
+                  json=inventory(lake_slug, styles, lid))
+        rec["inventory_done"] = True
+        rec["skus"] = [p["sku"] for p in inventory(lake_slug, styles, lid)["products"]]
+        save_state(st)
+
+    if activate and rec.get("state") != "active":
+        res = etsy.call("PATCH", f"/shops/{sid}/listings/{listing_id}", data={"state": "active"})
+        rec["state"] = res["state"]
+        rec["url"] = res.get("url", f"https://www.etsy.com/listing/{listing_id}")
+        save_state(st)
+    return rec
+
+
+# ---------------- Printful ----------------
+
+def printful_files(lake_slug: str) -> dict:
+    """Printful file-library ids for the lake's print files (one per style, from Etsy's originals)."""
+    st = load_state()
+    rec = st[lake_slug]
+    files = rec.setdefault("printful_files", {})
+    urls = json.loads(PRINT_URLS.read_text()).get(lake_slug, {}) if PRINT_URLS.exists() else {}
+    if not urls:
+        raise RuntimeError(f"{lake_slug}: no public print-file URLs in {PRINT_URLS.name}")
+    for style, url in urls.items():
+        key = STYLE_CODE[style]
+        if files.get(key, {}).get("status") == "ok":
+            continue
+        if not files.get(key):
+            res = _pf("POST", "/v2/files", json={"url": url, "filename": f"{lake_slug}_{slug(style)}_18x24.jpg"})["data"]
+            files[key] = {"id": res["id"], "url": url, "status": res.get("status")}
+            save_state(st)
+        for _ in range(60):
+            f = _pf("GET", f"/v2/files/{files[key]['id']}")["data"]
+            if f["status"] in ("ok", "failed"):
+                break
+            time.sleep(5)
+        files[key].update(status=f["status"], width=f.get("width"), height=f.get("height"), dpi=f.get("dpi"))
+        save_state(st)
+        if f["status"] != "ok":
+            raise RuntimeError(f"{lake_slug} {style}: Printful file status {f['status']}")
+    return files
+
+
+def _pf_put_variant(sv_id: int, body: dict) -> dict:
+    for attempt in range(6):
+        try:
+            return _pf("PUT", f"/sync/variant/{sv_id}", json=body)
+        except requests.HTTPError as e:
+            if e.response.status_code == 429:  # 10 per 60 s, then a 60 s lockout
+                time.sleep(65)
+                continue
+            raise RuntimeError(f"PUT /sync/variant/{sv_id}: {e.response.status_code} {e.response.text[:300]}")
+    raise RuntimeError(f"PUT /sync/variant/{sv_id}: rate limited")
+
+
+def printful_link(lake_slug: str) -> dict:
+    """Assign every Printful sync variant of the lake's listing a catalog variant and print file."""
+    st = load_state()
+    rec = st[lake_slug]
+    files = rec["printful_files"]
+    try:
+        sp = _pf("GET", f"/sync/products/@{rec['listing_id']}")["result"]
+    except requests.HTTPError as e:
+        if e.response.status_code == 404:
+            return {"status": "not imported by Printful yet"}
+        raise
+    linked = rec.setdefault("printful_linked", [])
+    for sv in sp["sync_variants"]:
+        code = sv.get("sku") or ""
+        if code in linked:
+            continue
+        parts = code.split("-")
+        if len(parts) != 5 or parts[0] != "LL":
+            raise RuntimeError(f"{lake_slug}: unexpected SKU {code!r} on sync variant {sv['id']}")
+        style = {v: k for k, v in STYLE_CODE.items()}[parts[2]]
+        size = {v: k for k, v in SIZE_CODE.items()}[parts[3]]
+        paper = {v: k for k, v in PAPER_CODE.items()}[parts[4]]
+        f = files[parts[2]]
+        _pf_put_variant(sv["id"], {"variant_id": VARIANTS[(size, paper)], "files": [{"type": "default", "url": f["url"]}]})
+        linked.append(code)
+        save_state(st)
+    sp = _pf("GET", f"/sync/products/@{rec['listing_id']}")["result"]
+    rec["printful_sync_product_id"] = sp["sync_product"]["id"]
+    rec["printful_synced"] = sp["sync_product"]["synced"]
+    rec["printful_variants"] = sp["sync_product"]["variants"]
+    save_state(st)
+    return {"synced": rec["printful_synced"], "variants": rec["printful_variants"]}
+
+
+# ---------------- public print-file host: a GitHub repo, one short-lived branch per lake ----------------
+
+HOST_REPO = Path("/home/user/lake-poster-printfiles")
+HOST_SLUG = "ZainRodger/lake-poster-printfiles"
+
+
+def _git(*args: str) -> str:
+    import subprocess
+    return subprocess.run(["git", "-C", str(HOST_REPO), *args], check=True, capture_output=True, text=True).stdout
+
+
+def host_push(lake_slug: str) -> dict:
+    """Push the lake's print files on branch pf/<lake> and record their raw URLs."""
+    import shutil
+    files = printfile_jpegs(lake_slug)
+    branch = f"pf/{lake_slug}"
+    _git("checkout", "-q", "--orphan", branch)
+    _git("rm", "-rqf", "--ignore-unmatch", ".")
+    for f in files:
+        shutil.copy2(f, HOST_REPO / f.name)
+    _git("add", *[f.name for f in files])
+    _git("-c", "user.name=lake-posters", "-c", "user.email=lake-posters@users.noreply.github.com",
+         "commit", "-qm", f"Print files: {lake_slug}")
+    for attempt in range(4):
+        try:
+            _git("push", "-q", "-f", "origin", branch)
+            break
+        except Exception:
+            time.sleep(5 * 2 ** attempt)
+    else:
+        raise RuntimeError(f"push of {branch} failed")
+    _git("checkout", "-q", "main")
+    for f in files:
+        (HOST_REPO / f.name).unlink(missing_ok=True)
+    urls = {s: f"https://raw.githubusercontent.com/{HOST_SLUG}/{branch}/{lake_slug}_{slug(s)}_18x24.jpg"
+            for s in STYLE_ORDER if any(f.name == f"{lake_slug}_{slug(s)}_18x24.jpg" for f in files)}
+    allurls = json.loads(PRINT_URLS.read_text()) if PRINT_URLS.exists() else {}
+    allurls[lake_slug] = urls
+    PRINT_URLS.write_text(json.dumps(allurls, indent=2, sort_keys=True))
+    return urls
+
+
+def host_delete(lake_slug: str) -> None:
+    _git("push", "-q", "origin", "--delete", f"pf/{lake_slug}")
+    _git("branch", "-qD", f"pf/{lake_slug}")
+
+
+def go_live(lake_slug: str, wait_import_s: int = 4 * 3600) -> dict:
+    """Print files to Printful, activate on Etsy, wait for Printful's import, link every variant."""
+    st = load_state()
+    rec = st[lake_slug]
+    if not rec.get("printful_files") or any(f.get("status") != "ok" for f in rec["printful_files"].values()):
+        if lake_slug not in (json.loads(PRINT_URLS.read_text()) if PRINT_URLS.exists() else {}):
+            host_push(lake_slug)
+        printful_files(lake_slug)
+    publish_etsy(lake_slug, activate=True)
+    t0 = time.time()
+    while True:
+        res = printful_link(lake_slug)
+        if res.get("synced") is not None and res["synced"] == res["variants"]:
+            break
+        if time.time() - t0 > wait_import_s:
+            raise RuntimeError(f"{lake_slug}: Printful import/link incomplete after {wait_import_s}s: {res}")
+        time.sleep(60)
+    host_delete(lake_slug)
+    return load_state()[lake_slug]
+
+
+def main(argv=None) -> int:
+    argv = argv if argv is not None else sys.argv[1:]
+    cmd, lakes = argv[0], argv[1:]
+    for lk in lakes:
+        fn = {"etsy": publish_etsy, "files": printful_files, "link": printful_link, "host": host_push,
+              "live": go_live}[cmd]
+        print(lk, json.dumps(fn(lk))[:400], flush=True)
+    if cmd == "status":
+        for k, v in load_state().items():
+            print(k, v.get("state"), v.get("listing_id"), v.get("printful_synced"), "/", v.get("printful_variants"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
