@@ -420,6 +420,11 @@ def main(argv=None) -> int:
         fn = {"etsy": publish_etsy, "files": printful_files, "link": printful_link, "host": host_push,
               "live": go_live}[cmd]
         print(lk, json.dumps(fn(lk))[:400], flush=True)
+    if cmd == "link-all":  # after Printful imports the Etsy listings: link every variant to its print file
+        for k, v in load_state().items():
+            if v.get("state") == "active" and not (v.get("printful_synced") and
+                                                   v.get("printful_synced") == v.get("printful_variants")):
+                print(k, json.dumps(printful_link(k))[:200], flush=True)
     if cmd == "status":
         for k, v in load_state().items():
             print(k, v.get("state"), v.get("listing_id"), v.get("printful_synced"), "/", v.get("printful_variants"))
