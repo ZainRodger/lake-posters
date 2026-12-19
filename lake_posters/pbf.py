@@ -239,3 +239,50 @@ def fetch_bbox(state_iso: str, bbox: tuple[float, float, float, float]) -> list[
         SELECT f.ref, f.kind, f.sub, f.geom FROM feat f JOIN feat_idx i ON f.id = i.id
         WHERE i.maxx >= ? AND i.minx <= ? AND i.maxy >= ? AND i.miny <= ?""", (w, e, s, n)).fetchall()
     return [_feature(*r) for r in rows]
+
+
+# ---------------- town labels ----------------
+
+PLACE_KINDS = {"city", "town", "village"}
+
+
+def places_file(pbf: Path) -> Path:
+    return pbf.with_name(pbf.name.replace(".osm.pbf", ".places.json"))
+
+
+def build_places(pbf: Path) -> Path:
+    """Every named city, town and village node in the extract, so town labels need no Overpass."""
+    import json
+    import osmium
+
+    out = places_file(pbf)
+    if out.exists():
+        return out
+    rows = []
+    for o in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("place")):
+        if o.tags.get("place") in PLACE_KINDS and o.tags.get("name"):
+            rows.append({"type": "node", "lat": o.location.lat, "lon": o.location.lon,
+                         "tags": {k: o.tags[k] for k in ("place", "name", "population") if k in o.tags}})
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rows))
+    tmp.rename(out)
+    return out
+
+
+def local_places(bbox: tuple[float, float, float, float]) -> dict | None:
+    """Places in the box from any local extract's places file; None when no extract covers it."""
+    import json
+
+    s, w, n, e = bbox
+    files = sorted(CACHE_DIR.glob("*.places.json"))
+    if not files:
+        return None
+    seen, els = set(), []
+    for f in files:
+        for el in json.loads(f.read_text()):
+            if s <= el["lat"] <= n and w <= el["lon"] <= e:
+                key = (el["tags"]["name"], round(el["lat"], 3), round(el["lon"], 3))
+                if key not in seen:
+                    seen.add(key)
+                    els.append(el)
+    return {"elements": els} if els else None

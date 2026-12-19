@@ -111,6 +111,10 @@ out geom;"""
 
 def fetch_places(bbox: tuple[float, float, float, float]) -> dict:
     """Named cities, towns and villages (nodes) in the box, for the town labels."""
+    from .pbf import local_places
+    local = local_places(bbox)  # town nodes from the state extracts on disk, when they cover the box
+    if local is not None:
+        return local
     s, w, n, e = (round(v, 5) for v in bbox)
     q = f"""[out:json][timeout:120];
 node["place"~"^(city|town|village)$"]["name"]({s},{w},{n},{e});
