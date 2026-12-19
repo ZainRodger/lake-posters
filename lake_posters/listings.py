@@ -99,9 +99,9 @@ def make_description(info: dict, styles: list[str]) -> str:
 
 Each print is titled with the lake's name, the state and its exact coordinates ({info['coords'].replace('   ', ' ')}). Want it personal? Add your family name in the personalization box and we'll set "The [Your Name] Family" beneath the title.
 
-**Styles:** {", ".join(styles)}
-**Sizes:** {", ".join(SIZES)}
-**Paper:** {", ".join(PAPERS)}
+- **Styles:** {", ".join(styles)}
+- **Sizes:** {", ".join(SIZES)}
+- **Paper:** {", ".join(PAPERS)}
 
 **Frame not included.** The room photos show how the print looks framed.
 
