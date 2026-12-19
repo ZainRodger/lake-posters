@@ -8,7 +8,8 @@
 #             family = "The ___ Family" line, credit = OpenStreetMap credit (if credit_on_front)
 # tracking:   extra space between letters, as a fraction of the font size
 # lines:      road widths by class, river/stream widths, lake outline, map frame
-# texture:    file in assets/textures, strength 0-1, and the colors it darkens/lightens toward
+# texture:    file name in assets/textures (procedural) or a path like textures/linen.jpg (Gemini, see
+#             `python -m lake_posters.gemini textures`), strength 0-1, and the colors it darkens/lightens toward
 
 defaults:
   layout:
@@ -60,7 +61,7 @@ styles:
       coords: montserrat-400-normal.ttf
       family: playfair-display-400-italic.ttf
       credit: montserrat-400-normal.ttf
-    texture: { file: paper.png, strength: 0.3, dark: "#3A3328", light: "#FFFFFF" }
+    texture: { file: textures/aged-cream.jpg, strength: 0.3, dark: "#3A3328", light: "#FFFFFF" }
 
   Sandbar:
     colors:
@@ -84,7 +85,7 @@ styles:
     tracking: { title: 0.16 }
     lines: { lake_outline: 0.8 }
     outline_color: "#5E8884"
-    texture: { file: linen.png, strength: 0.35, dark: "#6B5A40", light: "#FFFFFF" }
+    texture: { file: textures/linen.jpg, strength: 0.35, dark: "#6B5A40", light: "#FFFFFF" }
 
   Pine:
     colors:
@@ -129,4 +130,4 @@ styles:
       credit: karla-400-normal.ttf
     sizes: { title: 86, family: 38 }
     tracking: { title: 0.12 }
-    texture: { file: paper.png, strength: 0.22, dark: "#5B3450", light: "#FFFFFF" }
+    texture: { file: textures/watercolor-paper.jpg, strength: 0.22, dark: "#5B3450", light: "#FFFFFF" }

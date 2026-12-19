@@ -183,8 +183,8 @@ def make_texture(name: str, description: str | None = None, size: str = "8K") ->
     r = call("texture", name, IMAGE_MODEL, prompt, image_size=size, aspect="3:4")
     img = output_image(r).convert("RGB").resize(PRINT_PX, Image.LANCZOS)
     TEXTURE_OUT.mkdir(exist_ok=True)
-    path = TEXTURE_OUT / f"{name}.png"
-    img.save(path, dpi=(300, 300))
+    path = TEXTURE_OUT / f"{name}.jpg"  # JPEG q90 keeps the repo small; the renderer high-passes it anyway
+    img.save(path, quality=90, dpi=(300, 300))
     print(f"  saved {path.relative_to(ROOT)} {img.size}")
     return path
 
@@ -214,6 +214,8 @@ def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
 
     aspect, scene = ROOMS[room]
     art = Image.open(poster)
+    side = poster.with_suffix(".json")
+    expected = json.loads(side.read_text())["text"] if side.exists() else None
     out = MOCKUP_OUT / poster.parent.name
     out.mkdir(parents=True, exist_ok=True)
     rejected = out / "rejected"
@@ -224,8 +226,10 @@ def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
         mock = output_image(r).convert("RGB")
         ok, report = check_mockup(art, mock)
         if ok:
-            ok, why = vision_check(art, mock, item)
+            ok, why = vision_check(art, mock, item, expected)
             report["vision"] = why
+            if not ok:
+                report["reason"] = "vision check: " + "; ".join(json.loads(why)["problems"])
         name = f"{poster.stem}_{room}"
         if ok:
             path = out / f"{name}.jpg"
@@ -240,22 +244,63 @@ def make_mockup(poster: Path, room: str, attempts: int = 2) -> Path | None:
     return None
 
 
-def vision_check(art: Image.Image, mock: Image.Image, item: str) -> tuple[bool, str]:
-    """Second opinion from a vision model on whether the framed print matches the original."""
-    prompt = ("Image 1 is an original art print (a lake map with a title). Image 2 is a photo of a room that "
-              "should contain that exact print in a frame. Compare the framed print in image 2 with image 1. "
-              "Check: same lake shape, same colors, same road pattern, and the exact same text (title, state, "
-              "coordinates, any family name). Ignore lighting, perspective, frame and mat. Reply with JSON only: "
-              '{"same_map": true|false, "same_text": true|false, "text_in_photo": "...", "problems": "..."}')
-    r = call("mockup-check", item, CHECK_MODEL, prompt, images=[art, mock])
+def _ask_json(item: str, prompt: str, images: list[Image.Image]) -> dict:
+    r = call("mockup-check", item, CHECK_MODEL, prompt, images=images)
     txt = (r.output_text or "").strip()
     m = re.search(r"\{.*\}", txt, re.S)
     try:
-        v = json.loads(m.group(0)) if m else {}
+        return json.loads(m.group(0)) if m else {"unparseable": txt[:200]}
     except json.JSONDecodeError:
-        v = {}
-    ok = bool(v.get("same_map")) and bool(v.get("same_text"))
-    return ok, json.dumps(v) if v else f"unparseable: {txt[:200]}"
+        return {"unparseable": txt[:200]}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", s.upper())
+
+
+def compare_text(expected: list[str], seen: list[str]) -> list[str]:
+    """Problems found comparing the poster's real text with what was read off the photo.
+    Title, state and family line are large and must be read exactly. The coordinates are often too
+    small to read in a room photo: unreadable is fine, but different digits are not."""
+    readable = [_norm(x) for x in seen if "UNREADABLE" not in x.upper() and _norm(x)]
+    joined = "".join(readable)
+    problems = []
+    for line in expected:
+        e = _norm(line)
+        if "°" in line:  # coordinates
+            digits = re.sub(r"\D", "", e)
+            seen_digits = [re.sub(r"\D", "", x) for x in readable if len(re.sub(r"\D", "", x)) >= 4]
+            if seen_digits and digits not in seen_digits and digits not in "".join(seen_digits):
+                problems.append(f"coordinates read as {seen_digits}, expected {digits}")
+        elif e not in joined:
+            problems.append(f"'{line}' not found in photo text {seen}")
+    return problems
+
+
+def vision_check(art: Image.Image, mock: Image.Image, item: str, expected: list[str] | None) -> tuple[bool, str]:
+    """Second opinion from a vision model. Text: it transcribes the framed print from the photo alone
+    (it never sees the original, so it cannot copy it) and the code compares that with the real text.
+    Map: it compares the framed print with the original."""
+    read = _ask_json(item + ":text", (
+        "This photo shows a framed art print (a lake map with a title block under it). Transcribe every line "
+        "of text printed on the framed print, top to bottom, exactly as printed, letter by letter; do not "
+        "correct spelling or guess. Write [unreadable] for a line you can see but cannot read with certainty. "
+        'Ignore anything outside the print. Reply with JSON only: {"lines": ["...", "..."]}'), [mock])
+    seen = [str(x) for x in read.get("lines", [])]
+    looks = _ask_json(item + ":map", (
+        "Image 1 is an original art print of a lake map. Image 2 is a room photo that should contain that "
+        "exact print in a frame. Compare only the map in the framed print with the map in image 1: same lake "
+        "shape and islands, same shoreline detail, same road pattern, same colors. Ignore lighting, "
+        "perspective, frame, mat and the text. Reply with JSON only: "
+        '{"same_map": true|false, "problems": "..."}'), [art, mock])
+    problems = compare_text(expected, seen) if expected else []
+    if not expected:
+        problems.append("no saved poster text to compare against (re-render the poster)")
+    if not seen:
+        problems.append(f"no text read from photo: {read}")
+    if not looks.get("same_map"):
+        problems.append(f"map: {looks.get('problems') or looks}")
+    return not problems, json.dumps({"text_in_photo": seen, "map": looks, "problems": problems})
 
 
 def finished_posters() -> list[Path]:

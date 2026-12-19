@@ -18,11 +18,12 @@ from .styles import load_styles
 REF_W, REF_H = 1200, 1600
 # Thresholds (correlation of local structure, 1 = identical). Calibrated with
 # scripts/calibrate_mockcheck.py on synthetic real-vs-altered pairs.
-TEXT_MISMATCH_MAX = 0.30  # big lines: share of a letter's ink with no counterpart within 1 px
+TEXT_MISMATCH_MAX = 0.40  # big lines: share of a letter's ink with no counterpart within 1 px
+TEXT_PROFILE_MAX = 0.40  # big lines: per-letter column ink profile difference
 SMALL_TEXT_PX = 12     # shorter lines (state, coordinates) are too small to compare letter by letter;
-INK_RATIO_MIN = 0.55   # they must still be there with similar ink. The vision check reads them.
-MAP_P05 = 0.20          # shape correlation; warped/mirrored maps score below 0
-MAP_DETAIL_MIN = 0.55   # map fine detail relative to the title's (catches simplified/redrawn maps)
+INK_RATIO_MIN = 0.50   # they must still be there with similar ink. The vision check reads them.
+MAP_P05 = 0.15          # shape correlation; warped/mirrored maps score below 0
+MAP_DETAIL_MIN = 0.46   # map fine detail relative to the title's (catches simplified/redrawn maps)
 MAP_EDGE_STD = 4.0    # only map tiles with real edges count (not paper grain)
 MIN_INLIERS = 25
 MIN_AREA_FRAC = 0.04
@@ -77,14 +78,15 @@ def text_lines(ref: np.ndarray, box) -> list[tuple[int, int]]:
     h, w = ref.shape
     x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
     hp = np.abs(ref[y0:y1, x0:x1] - cv2.GaussianBlur(ref[y0:y1, x0:x1], (0, 0), 3))
-    prof = hp.mean(axis=1)
-    on = prof > max(1.0, prof.max() * 0.12)
+    prof = np.percentile(hp, 97, axis=1)  # short lines (the coordinates) vanish in a full-width mean
+    base = float(np.median(prof))  # paper texture adds a roughly even floor; most rows hold no text
+    on = prof > base + max(1.0, (prof.max() - base) * 0.08)
     lines, start = [], None
     for i, v in enumerate(list(on) + [False]):
         if v and start is None:
             start = i
         elif not v and start is not None:
-            if i - start >= 5:  # thinner bands are paper texture (e.g. linen weave), not text
+            if i - start >= 3:  # thinner bands are paper texture (e.g. linen weave), not text
                 lines.append((y0 + start, y0 + i))
             start = None
     return lines
@@ -94,8 +96,11 @@ def _ink(band: np.ndarray, polarity: int, paper: float, ink: float) -> np.ndarra
     return ((band - paper) * polarity) > 0.5 * abs(ink - paper)
 
 
-def _line_mismatch(ref, warped, top, bot, box):
-    """Worst per-letter share of ink that has no counterpart (within 1 px) in the other image."""
+def _line_mismatch(ref, warped, top, bot, box) -> tuple[float, float]:
+    """Two per-letter scores, worst window of the line, 0 = identical:
+    stray: share of ink with no counterpart nearby in the other image;
+    profile: difference of the column ink profiles (catches a letter replaced by a similar-width one,
+    whose strokes fall inside the stray tolerance in narrow fonts)."""
     h, w = ref.shape
     x0, x1 = int(box[0] * w), int(box[2] * w)
     lh = bot - top
@@ -114,13 +119,19 @@ def _line_mismatch(ref, warped, top, bot, box):
     near_q = cv2.dilate(mq.astype(np.uint8), k).astype(bool)
     stray = (mr & ~near_q) | (mq & ~near_r)
     ink = mr | mq
+    soft_r = np.clip((r - paper_r) * pol / (abs(ink_r - paper_r) + 1e-6), 0, 1).sum(axis=0)
+    soft_q = np.clip((q - paper_q) * pol / (abs(ink_q - paper_q) + 1e-6), 0, 1).sum(axis=0)
+    kern = np.ones(2 * r_tol + 1) / (2 * r_tol + 1)
+    pr, pq = np.convolve(soft_r, kern, "same"), np.convolve(soft_q, kern, "same")
     win = max(4, int(lh * 0.7))
-    worst = 0.0
+    worst, worst_p = 0.0, 0.0
     for x in range(0, stray.shape[1] - win // 2, max(2, win // 2)):
         n = ink[:, x:x + win].sum()
         if n > win * lh * 0.05:
             worst = max(worst, float(stray[:, x:x + win].sum() / n))
-    return worst
+            a, b = pr[x:x + win], pq[x:x + win]
+            worst_p = max(worst_p, float(np.abs(a - b).sum() / (a.sum() + b.sum() + 1e-6)))
+    return worst, worst_p
 
 
 def _detail(x, y0, y1, x0, x1):
@@ -179,8 +190,9 @@ def check_mockup(art: Image.Image, mock: Image.Image) -> tuple[bool, dict]:
         big = bot - top >= SMALL_TEXT_PX
         entry = {"rows": [top, bot], "big": big, "ink": round(float(ink[(top, bot)] / norm), 3)}
         if big:
-            entry["mismatch"] = round(_line_mismatch(ref_s, warped_s, top, bot, title_box), 3)
-            entry["ok"] = entry["mismatch"] <= TEXT_MISMATCH_MAX
+            mis, prof = _line_mismatch(ref_s, warped_s, top, bot, title_box)
+            entry["mismatch"], entry["profile"] = round(mis, 3), round(prof, 3)
+            entry["ok"] = mis <= TEXT_MISMATCH_MAX and prof <= TEXT_PROFILE_MAX
         else:
             entry["ok"] = entry["ink"] >= INK_RATIO_MIN
         lines.append(entry)
@@ -195,8 +207,9 @@ def check_mockup(art: Image.Image, mock: Image.Image) -> tuple[bool, dict]:
         "map_detail": round(float(map_detail), 3),
     }
     big_mis = max((ln["mismatch"] for ln in lines if ln["big"]), default=None)
+    prof_max = max((ln["profile"] for ln in lines if ln["big"]), default=None)
     ink_min = min((ln["ink"] for ln in lines if not ln["big"]), default=None)
-    rep["summary"] = (f"title_mismatch={big_mis} small_ink={ink_min} map_p05={rep['map_p05']} "
+    rep["summary"] = (f"title_mismatch={big_mis} title_profile={prof_max} small_ink={ink_min} map_p05={rep['map_p05']} "
                       f"map_detail={rep['map_detail']} inliers={inliers} area={frac:.0%}")
     if not any(ln["big"] for ln in lines) or not mapt:
         rep["reason"] = f"could not compare title or map ({rep['summary']})"

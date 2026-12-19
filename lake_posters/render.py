@@ -1,6 +1,7 @@
 """Draw the poster with matplotlib and export PNG + PDF."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib
@@ -187,6 +188,14 @@ def _case(text, mode):
     return text.upper() if mode == "upper" else text
 
 
+def poster_text(lake, style, state_name, family) -> list[str]:
+    """The text lines printed on the poster, top to bottom (also saved beside it for mockup checks)."""
+    case = style.get("case", {})
+    lines = [_case(lake.name, case.get("title")), _case(state_name, case.get("label")),
+             format_coords(lake.lat, lake.lon)]
+    return lines + ([family] if family else [])
+
+
 def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path) -> list[Path]:
     W, H = SIZES[size_key]
     s = W / BASE_W
@@ -287,4 +296,7 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
     fig.savefig(pdf, dpi=DPI, facecolor=C["paper"])
     plt.close(fig)
     Image.open(png).convert("RGB").save(png, dpi=(DPI, DPI), optimize=False)
+    out_base.with_suffix(".json").write_text(json.dumps(
+        {"text": poster_text(lake, style, state_name, family), "style": style["name"], "size": size_key},
+        ensure_ascii=False, indent=2))
     return [png, pdf]
