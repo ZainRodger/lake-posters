@@ -1,9 +1,10 @@
 # Manual steps (the APIs can't do these)
 
-1. **Make the print-file repo public** so Printful can fetch the print files:
-   github.com/ZainRodger/lake-poster-printfiles > Settings > Change visibility > Public.
-   Listings go live and route to Printful automatically once it is public. When every lake shows
-   "routed to Printful", delete the repo or make it private again; Printful keeps its own copy of each file.
+1. **Import the Etsy listings into Printful** so orders route automatically. As of 13:50 UTC on Dec 19
+   Printful had imported none of the 50 live listings. Open Printful > Stores > LakeLineStudio and refresh
+   or import the Etsy products. Then run `python -m lake_posters.publish link-all`, which links every
+   size, paper and style to its print file (already in Printful's file library).
+   The print-file repo (ZainRodger/lake-poster-printfiles) is no longer needed: delete it or make it private.
 2. **Opt out of Offsite Ads**: Etsy Shop Manager > Settings > Advertising. Prices assume this; a sale
    through an offsite ad would cut margin to 16-23% (see data/prices.csv).
 3. **Shop policies and FAQ**: Etsy refused this text through the API ("not eligible for EU Terms").
