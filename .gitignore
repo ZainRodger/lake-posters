@@ -6,3 +6,5 @@ __pycache__/
 .venv/
 costs.csv
 review/
+data/listings.lock
+data/listings.tmp

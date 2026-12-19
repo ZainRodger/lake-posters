@@ -5,11 +5,23 @@
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_sunset_18x24.jpg"
   },
+  "chautauqua-lake": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/chautauqua-lake/chautauqua-lake_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/chautauqua-lake/chautauqua-lake_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/chautauqua-lake/chautauqua-lake_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/chautauqua-lake/chautauqua-lake_sunset_18x24.jpg"
+  },
   "lake-george": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_classic-navy_18x24.jpg",
     "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_pine_18x24.jpg",
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sunset_18x24.jpg"
+  },
+  "lake-minnetonka": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_sunset_18x24.jpg"
   },
   "lake-vermilion": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-vermilion/lake-vermilion_classic-navy_18x24.jpg",

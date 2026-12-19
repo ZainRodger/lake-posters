@@ -61,12 +61,29 @@ ATTRIBUTES = {
 }
 
 
+_SNAP: dict[str, str] = {}  # each lake's record as last read, so a save only writes lakes this process changed
+
+
 def load_state() -> dict:
-    return json.loads(STATE.read_text()) if STATE.exists() else {}
+    st = json.loads(STATE.read_text()) if STATE.exists() else {}
+    _SNAP.update({k: json.dumps(v, sort_keys=True) for k, v in st.items()})
+    return st
 
 
 def save_state(st: dict) -> None:
-    STATE.write_text(json.dumps(st, indent=2, sort_keys=True))
+    """Several batch jobs share the file: lock it, re-read it and write back only the changed lakes."""
+    import fcntl
+    with open(STATE.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        cur = json.loads(STATE.read_text()) if STATE.exists() else {}
+        for k, v in st.items():
+            enc = json.dumps(v, sort_keys=True)
+            if _SNAP.get(k) != enc:
+                cur[k] = v
+                _SNAP[k] = enc
+        tmp = STATE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cur, indent=2, sort_keys=True))
+        tmp.replace(STATE)
 
 
 def sku(lake_id: str, style: str, size: str, paper: str) -> str:
