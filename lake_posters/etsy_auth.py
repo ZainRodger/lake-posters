@@ -5,7 +5,7 @@
     python -m lake_posters.etsy_auth check            # refreshes and shows the granted scopes
 
 Flow from developers.etsy.com/documentation/essentials/authentication (read 2026-12-19): authorize at
-www.etsy.com/oauth/connect, exchange at api.etsy.com/v3/public/oauth/token. Access tokens last 1 hour,
+www.etsy.com/oauth/connect, exchange at openapi.etsy.com/v3/public/oauth/token (the spec's tokenUrl; the guide shows api.etsy.com). Access tokens last 1 hour,
 refresh tokens 90 days; every refresh returns a new refresh token, which replaces the stored one.
 
 The redirect URI must be registered exactly (https) on the app at etsy.com/developers/your-apps.
@@ -29,9 +29,9 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import requests
 
 AUTH_URL = "https://www.etsy.com/oauth/connect"
-TOKEN_URL = "https://api.etsy.com/v3/public/oauth/token"
+TOKEN_URL = "https://openapi.etsy.com/v3/public/oauth/token"  # tokenUrl in the Open API spec
 REDIRECT_URI = os.environ.get("ETSY_REDIRECT_URI", "https://localhost/etsy-callback")
-SCOPES = ["listings_r", "listings_w", "shops_r"]
+SCOPES = ["listings_r", "listings_w", "shops_r", "shops_w"]
 
 
 def secrets_dir() -> Path:
