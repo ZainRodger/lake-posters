@@ -108,6 +108,8 @@ FRAME NOT INCLUDED. The room photos show how the print looks framed.
 
 MADE TO ORDER. I design every map; each print is made to order by my production partner, Printful, and shipped from their US print facility. Ships in 2-5 business days, with free shipping in the US.
 
+WANT IT PERSONAL? Message the shop before ordering if you'd like a custom name, a date or a spot marked.
+
 ANY LAKE, ANYWHERE. Don't see your lake? Send a message with the lake name and state.
 
 Colors may look slightly different on screen than in print.
