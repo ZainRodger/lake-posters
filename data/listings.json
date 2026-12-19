@@ -1,17 +1,163 @@
 {
+  "cayuga-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "253831",
+    "listing_id": 4644028017,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418191,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418234,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418290,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418344,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cayuga-lake/cayuga-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-253831-CN-1216-M",
+      "LL-253831-CN-1216-L",
+      "LL-253831-CN-1824-M",
+      "LL-253831-CN-1824-L",
+      "LL-253831-PI-1216-M",
+      "LL-253831-PI-1216-L",
+      "LL-253831-PI-1824-M",
+      "LL-253831-PI-1824-L",
+      "LL-253831-SB-1216-M",
+      "LL-253831-SB-1216-L",
+      "LL-253831-SB-1824-M",
+      "LL-253831-SB-1824-L",
+      "LL-253831-SS-1216-M",
+      "LL-253831-SS-1216-L",
+      "LL-253831-SS-1824-M",
+      "LL-253831-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067422736,
+      "Pine": 9067422822,
+      "Sandbar": 9067422868,
+      "Sunset": 9115243937
+    },
+    "text_version": 2,
+    "title": "Cayuga Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644028017/cayuga-lake-map-print-unframed-new-york",
+    "variation_images_done": true
+  },
+  "keuka-lake": {
+    "lake_id": "13761315",
+    "listing_id": 4644044305,
+    "text_version": 2,
+    "title": "Keuka Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+  },
   "lake-george": {
+    "attributes_done": true,
+    "inventory_done": true,
     "lake_id": "179635",
     "listing_id": 4644020596,
     "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150417663,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150417794,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150417868,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150417958,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
     "room_photo": true,
+    "skus": [
+      "LL-179635-CN-1216-M",
+      "LL-179635-CN-1216-L",
+      "LL-179635-CN-1824-M",
+      "LL-179635-CN-1824-L",
+      "LL-179635-PI-1216-M",
+      "LL-179635-PI-1216-L",
+      "LL-179635-PI-1824-M",
+      "LL-179635-PI-1824-L",
+      "LL-179635-SB-1216-M",
+      "LL-179635-SB-1216-L",
+      "LL-179635-SB-1824-M",
+      "LL-179635-SB-1824-L",
+      "LL-179635-SS-1216-M",
+      "LL-179635-SS-1216-L",
+      "LL-179635-SS-1824-M",
+      "LL-179635-SS-1824-L"
+    ],
+    "state": "active",
     "style_images": {
-      "Classic Navy": 9067413228,
-      "Pine": 9115234215,
-      "Sandbar": 9115234301,
-      "Sunset": 9067413546
+      "Classic Navy": 9115369019,
+      "Pine": 9115369125,
+      "Sandbar": 9067548554,
+      "Sunset": 9067548726
     },
     "text_version": 2,
-    "title": "Lake George Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+    "title": "Lake George Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644020596/lake-george-map-print-unframed-new-york",
+    "variation_images_done": true
   },
   "lake-minnetonka": {
     "images_done": true,
@@ -38,6 +184,83 @@
     ],
     "title": "Lake Minnetonka Map Print, Minnesota Lake House Decor, Minimalist Lake Map Poster, Cabin Wall Art, Lake Life Gift"
   },
+  "lake-vermilion": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "404060",
+    "listing_id": 4644027727,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150394971,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-vermilion/lake-vermilion_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150395181,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-vermilion/lake-vermilion_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150395408,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-vermilion/lake-vermilion_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150395464,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-vermilion/lake-vermilion_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-404060-CN-1216-M",
+      "LL-404060-CN-1216-L",
+      "LL-404060-CN-1824-M",
+      "LL-404060-CN-1824-L",
+      "LL-404060-PI-1216-M",
+      "LL-404060-PI-1216-L",
+      "LL-404060-PI-1824-M",
+      "LL-404060-PI-1824-L",
+      "LL-404060-SB-1216-M",
+      "LL-404060-SB-1216-L",
+      "LL-404060-SB-1824-M",
+      "LL-404060-SB-1824-L",
+      "LL-404060-SS-1216-M",
+      "LL-404060-SS-1216-L",
+      "LL-404060-SS-1824-M",
+      "LL-404060-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115240847,
+      "Pine": 9067420032,
+      "Sandbar": 9115241057,
+      "Sunset": 9067420274
+    },
+    "text_version": 2,
+    "title": "Lake Vermilion Map Print, Unframed Minnesota Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644027727/lake-vermilion-map-print-unframed",
+    "variation_images_done": true
+  },
   "lake-winnebago": {
     "attributes_done": true,
     "inventory_done": true,
@@ -49,6 +272,37 @@
       "12x16 in|Premium Luster": 39.99,
       "18x24 in|Enhanced Matte": 44.99,
       "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150392795,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnebago/lake-winnebago_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150392879,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnebago/lake-winnebago_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150392997,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnebago/lake-winnebago_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "id": 1150393074,
+        "status": "waiting",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnebago/lake-winnebago_sunset_18x24.jpg"
+      }
     },
     "room_photo": true,
     "skus": [
@@ -154,6 +408,131 @@
     "text_version": 2,
     "title": "Lake Winnipesaukee Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
     "url": "https://www.etsy.com/listing/4643857568/lake-winnipesaukee-map-print-unframed",
+    "variation_images_done": true
+  },
+  "oneida-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "279936",
+    "listing_id": 4644027265,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "id": 1150393953,
+        "status": "waiting",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/oneida-lake/oneida-lake_classic-navy_18x24.jpg"
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-279936-CN-1216-M",
+      "LL-279936-CN-1216-L",
+      "LL-279936-CN-1824-M",
+      "LL-279936-CN-1824-L",
+      "LL-279936-PI-1216-M",
+      "LL-279936-PI-1216-L",
+      "LL-279936-PI-1824-M",
+      "LL-279936-PI-1824-L",
+      "LL-279936-SB-1216-M",
+      "LL-279936-SB-1216-L",
+      "LL-279936-SB-1824-M",
+      "LL-279936-SB-1824-L",
+      "LL-279936-SS-1216-M",
+      "LL-279936-SS-1216-L",
+      "LL-279936-SS-1824-M",
+      "LL-279936-SS-1824-L"
+    ],
+    "style_images": {
+      "Classic Navy": 9067415742,
+      "Pine": 9115236757,
+      "Sandbar": 9115236849,
+      "Sunset": 9115236969
+    },
+    "text_version": 2,
+    "title": "Oneida Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "variation_images_done": true
+  },
+  "seneca-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "4500007",
+    "listing_id": 4644037494,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418548,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/seneca-lake/seneca-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418596,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/seneca-lake/seneca-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418657,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/seneca-lake/seneca-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150418859,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/seneca-lake/seneca-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-4500007-CN-1216-M",
+      "LL-4500007-CN-1216-L",
+      "LL-4500007-CN-1824-M",
+      "LL-4500007-CN-1824-L",
+      "LL-4500007-PI-1216-M",
+      "LL-4500007-PI-1216-L",
+      "LL-4500007-PI-1824-M",
+      "LL-4500007-PI-1824-L",
+      "LL-4500007-SB-1216-M",
+      "LL-4500007-SB-1216-L",
+      "LL-4500007-SB-1824-M",
+      "LL-4500007-SB-1824-L",
+      "LL-4500007-SS-1216-M",
+      "LL-4500007-SS-1216-L",
+      "LL-4500007-SS-1824-M",
+      "LL-4500007-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067550524,
+      "Pine": 9067550626,
+      "Sandbar": 9067550704,
+      "Sunset": 9115371281
+    },
+    "text_version": 2,
+    "title": "Seneca Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644037494/seneca-lake-map-print-unframed-new-york",
     "variation_images_done": true
   }
 }
