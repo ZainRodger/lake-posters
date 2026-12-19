@@ -335,10 +335,11 @@ def _git(*args: str) -> str:
 
 
 def host_push(lake_slug: str) -> dict:
-    """Push the lake's print files on branch pf/<lake> and record their raw URLs."""
+    """Push the lake's print files on branch pf2/<lake> and record their raw URLs.
+    (pf/ held the pre-review design; this session's proxy cannot delete branches, so new files use pf2/.)"""
     import shutil
     files = printfile_jpegs(lake_slug)
-    branch = f"pf/{lake_slug}"
+    branch = f"pf2/{lake_slug}"
     _git("checkout", "-q", "--orphan", branch)
     _git("rm", "-rqf", "--ignore-unmatch", ".")
     for f in files:
@@ -366,8 +367,9 @@ def host_push(lake_slug: str) -> dict:
 
 
 def host_delete(lake_slug: str) -> None:
-    _git("push", "-q", "origin", "--delete", f"pf/{lake_slug}")
-    _git("branch", "-qD", f"pf/{lake_slug}")
+    """Drop the local branch. Remote branch deletes are refused by this session's git proxy, so the
+    remote copies stay until the owner deletes the repo or makes it private (Printful keeps its own copy)."""
+    _git("branch", "-qD", f"pf2/{lake_slug}")
 
 
 def go_live(lake_slug: str, wait_import_s: int = 4 * 3600) -> dict:
