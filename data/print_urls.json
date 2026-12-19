@@ -83,6 +83,12 @@
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/houghton-lake/houghton-lake_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/houghton-lake/houghton-lake_sunset_18x24.jpg"
   },
+  "hubbard-lake": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hubbard-lake/hubbard-lake_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hubbard-lake/hubbard-lake_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hubbard-lake/hubbard-lake_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hubbard-lake/hubbard-lake_sunset_18x24.jpg"
+  },
   "keuka-lake": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_classic-navy_18x24.jpg",
     "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_pine_18x24.jpg",
@@ -100,6 +106,12 @@
     "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_pine_18x24.jpg",
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-george/lake-george_sunset_18x24.jpg"
+  },
+  "lake-koshkonong": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-koshkonong/lake-koshkonong_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-koshkonong/lake-koshkonong_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-koshkonong/lake-koshkonong_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-koshkonong/lake-koshkonong_sunset_18x24.jpg"
   },
   "lake-leelanau": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-leelanau/lake-leelanau_classic-navy_18x24.jpg",
@@ -119,11 +131,23 @@
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnetonka/lake-minnetonka_sunset_18x24.jpg"
   },
+  "lake-minnewaska": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnewaska/lake-minnewaska_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnewaska/lake-minnewaska_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnewaska/lake-minnewaska_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-minnewaska/lake-minnewaska_sunset_18x24.jpg"
+  },
   "lake-monona": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-monona/lake-monona_classic-navy_18x24.jpg",
     "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-monona/lake-monona_pine_18x24.jpg",
     "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-monona/lake-monona_sandbar_18x24.jpg",
     "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-monona/lake-monona_sunset_18x24.jpg"
+  },
+  "lake-okauchee": {
+    "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-okauchee/lake-okauchee_classic-navy_18x24.jpg",
+    "Pine": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-okauchee/lake-okauchee_pine_18x24.jpg",
+    "Sandbar": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-okauchee/lake-okauchee_sandbar_18x24.jpg",
+    "Sunset": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-okauchee/lake-okauchee_sunset_18x24.jpg"
   },
   "lake-orion": {
     "Classic Navy": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-orion/lake-orion_classic-navy_18x24.jpg",
