@@ -42,7 +42,9 @@ def lake_info(lake_slug: str) -> dict:
     if not sides:
         raise FileNotFoundError(f"no rendered posters for {lake_slug} in {OUTPUT / lake_slug}")
     text = json.loads(sides[0].read_text())["text"]
-    return {"slug": lake_slug, "name": text[0].title(), "state": text[1].title(), "coords": text[2],
+    from .states import resolve_state
+    abbr = resolve_state(text[1].title())[0].split("-")[1]
+    return {"slug": lake_slug, "name": text[0].title(), "state": text[1].title(), "coords": text[2], "abbr": abbr,
             "styles": [json.loads(s.read_text())["style"] for s in sides]}
 
 
@@ -73,9 +75,14 @@ def make_tags(info: dict) -> list[str]:
     n, st = info["name"].lower(), info["state"].lower()
     lat = float(info["coords"].split("°")[0])
     regional = ["up north", f"northern {st}"] if st == "michigan" and lat >= 44 else [f"{st} lake", f"{st} lake life"]
+    short = " ".join(w for w in n.split() if w != "lake")  # "lake winnipesaukee" -> "winnipesaukee"
+    abbr = info.get("abbr", "").lower()
+    # Short-name and abbreviation tags come last: only long names that lose their own tags to the
+    # 20-character limit need them, and "torch map" alone would match flashlights.
     candidates = [n, f"{n} map", f"{n} {st}", f"{st} lake map", *regional, "lake house decor",
                   "lake map print", "custom lake map", "lake house gift", "cabin wall art", "personalized map",
-                  "lake life", "family name sign", "minimalist map", "lake poster"]
+                  "lake life", "family name sign", "minimalist map", f"{short} map", f"{short} {abbr}".strip(),
+                  f"{abbr} lake map".strip(), "lake poster", "housewarming gift", "lake cabin decor"]
     tags, seen = [], set()
     for t in candidates:
         if len(t) <= TAG_MAX and t not in seen:
