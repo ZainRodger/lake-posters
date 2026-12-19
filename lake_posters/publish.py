@@ -332,7 +332,7 @@ def printful_link(lake_slug: str) -> dict:
         size = {v: k for k, v in SIZE_CODE.items()}[parts[3]]
         paper = {v: k for k, v in PAPER_CODE.items()}[parts[4]]
         f = files[parts[2]]
-        _pf_put_variant(sv["id"], {"variant_id": VARIANTS[(size, paper)], "files": [{"type": "default", "url": f["url"]}]})
+        _pf_put_variant(sv["id"], {"variant_id": VARIANTS[(size, paper)], "files": [{"type": "default", "id": f["id"]}]})  # Printful's own copy
         linked.append(code)
         save_state(st)
     sp = _pf("GET", f"/sync/products/@{rec['listing_id']}")["result"]
