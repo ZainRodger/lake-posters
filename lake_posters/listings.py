@@ -1,4 +1,5 @@
-"""Etsy listing drafts, one per lake, for review. Nothing is published or uploaded anywhere.
+"""Etsy listing content, one listing per lake: title, tags, description, options, photos.
+publish.py publishes it; this module also writes a markdown draft for review.
 
 Each draft is a Google Doc-ready markdown file saved to DRIVE_REVIEW_DIR/listings/<lake>/ with the
 lake's 3 room mockups beside it. Without DRIVE_REVIEW_DIR the files go to ./review/listings.
@@ -24,7 +25,7 @@ MOCKUPS = OUTPUT / "mockups"
 ROOMS = ["living-room", "entryway", "kitchen"]
 STYLE_ORDER = ["Classic Navy", "Pine", "Sandbar", "Sunset"]  # lead style for the photos, first one with all 3
 SIZES = ["12x16 in", "18x24 in"]
-PAPERS = ["Archival matte paper (default)", "Lustre photo paper"]
+PAPERS = ["Enhanced Matte", "Premium Luster"]  # Printful products 1 and 171
 TITLE_MAX = 140
 TAG_MAX = 20
 OSM_NOTE = ("Map data © OpenStreetMap contributors, available under the Open Database License "
@@ -67,8 +68,8 @@ def _fit_title(parts: list[str]) -> str:
 
 def make_title(info: dict) -> str:
     n, st = info["name"], info["state"]
-    return _fit_title([f"{n} Map Print", f"{st} Lake House Decor", "Personalized Family Name Lake Poster",
-                       "Minimalist Cabin Wall Art", "Lake Life Gift"])
+    return _fit_title([f"{n} Map Print", f"{st} Lake House Decor", "Minimalist Lake Map Poster",
+                       "Cabin Wall Art", "Lake Life Gift"])
 
 
 def make_tags(info: dict) -> list[str]:
@@ -80,8 +81,8 @@ def make_tags(info: dict) -> list[str]:
     # Short-name and abbreviation tags come last: only long names that lose their own tags to the
     # 20-character limit need them, and "torch map" alone would match flashlights.
     candidates = [n, f"{n} map", f"{n} {st}", f"{st} lake map", *regional, "lake house decor",
-                  "lake map print", "custom lake map", "lake house gift", "cabin wall art", "personalized map",
-                  "lake life", "family name sign", "minimalist map", f"{short} map", f"{short} {abbr}".strip(),
+                  "lake map print", "lake art print", "lake house gift", "cabin wall art", "lake life",
+                  "minimalist map", "lake gift", f"{short} map", f"{short} {abbr}".strip(),
                   f"{abbr} lake map".strip(), "lake poster", "housewarming gift", "lake cabin decor"]
     tags, seen = [], set()
     for t in candidates:
@@ -97,15 +98,17 @@ def make_description(info: dict, styles: list[str]) -> str:
     n, st = info["name"], info["state"]
     return f"""{n}, drawn from real map data: the true shoreline, nearby water and the roads around it, with nothing else to clutter the view. A quiet, minimalist print for the cabin, the cottage, or anyone who counts the days until they're back on the water.
 
-Each print is titled with the lake's name, the state and its exact coordinates ({info['coords'].replace('   ', ' ')}). Want it personal? Add your family name in the personalization box and we'll set "The [Your Name] Family" beneath the title.
+Each print is titled with the lake's name, the state and its exact coordinates ({info['coords'].replace('   ', ' ')}).
 
-**Styles:** {", ".join(styles)}
-**Sizes:** {", ".join(SIZES)}
-**Paper:** {", ".join(PAPERS)}
+STYLES: {", ".join(styles)}. The first photos show Classic Navy; the flat images show every style.
+SIZES: {", ".join(SIZES)}
+PAPER: Enhanced Matte (museum-quality matte paper, 189 g/m², 10.3 mil) or Premium Luster (semi-gloss photo paper, 10 mil).
 
-**Frame not included.** The room photos show how the print looks framed.
+FRAME NOT INCLUDED. The room photos show how the print looks framed.
 
-**Any lake, anywhere.** Don't see your lake? Send a message with the lake name and state and we'll make one for you.
+MADE TO ORDER. I design every map; each print is made to order by my production partner, Printful, and shipped from their US print facility. Ships in 2-5 business days, with free shipping in the US.
+
+ANY LAKE, ANYWHERE. Don't see your lake? Send a message with the lake name and state.
 
 Colors may look slightly different on screen than in print.
 
@@ -126,7 +129,7 @@ def write_draft(lake_slug: str, style: str | None = None) -> Path:
     photos = "\n".join(f"{i}. {f.name}" for i, f in enumerate(mocks, 1)) or "_No accepted mockups yet._"
     md = f"""# {info['name']} — Etsy listing draft
 
-_Draft for review. Nothing has been published or uploaded._
+_Listing content as published by publish.py._
 
 ## Title ({len(title)}/140 characters)
 
@@ -147,7 +150,6 @@ _Draft for review. Nothing has been published or uploaded._
 | Size | {" / ".join(SIZES)} |
 | Paper | {" / ".join(PAPERS)} |
 | Style | {" / ".join(styles)} |
-| Personalization | Optional family name, e.g. "The Smith Family" |
 
 ## Photos (in this folder)
 
@@ -155,11 +157,8 @@ Style shown: {lead or "none"}
 
 {photos}
 
-## Check before publishing
-
-- Prices and processing time for each size and paper.
-- Paper names match what your print provider actually offers.
-- The OpenStreetMap credit stays in the description, and goes on the back label or an insert in each order.
+Prices: data/prices.csv. Made to order by Printful (production partner); free US shipping.
+The OpenStreetMap credit is in the description and on the Printful packing slip.
 """
     path = dest / f"{lake_slug}-listing.md"
     path.write_text(md)
