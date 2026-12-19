@@ -1,4 +1,10 @@
 {
+  "lake-george": {
+    "lake_id": "179635",
+    "listing_id": 4644020596,
+    "text_version": 2,
+    "title": "Lake George Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+  },
   "lake-minnetonka": {
     "images_done": true,
     "inventory_done": true,
@@ -23,6 +29,47 @@
       "LL-241724-SS-1824-L"
     ],
     "title": "Lake Minnetonka Map Print, Minnesota Lake House Decor, Minimalist Lake Map Poster, Cabin Wall Art, Lake Life Gift"
+  },
+  "lake-winnebago": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "1125230",
+    "listing_id": 4644026599,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-1125230-CN-1216-M",
+      "LL-1125230-CN-1216-L",
+      "LL-1125230-CN-1824-M",
+      "LL-1125230-CN-1824-L",
+      "LL-1125230-PI-1216-M",
+      "LL-1125230-PI-1216-L",
+      "LL-1125230-PI-1824-M",
+      "LL-1125230-PI-1824-L",
+      "LL-1125230-SB-1216-M",
+      "LL-1125230-SB-1216-L",
+      "LL-1125230-SB-1824-M",
+      "LL-1125230-SB-1824-L",
+      "LL-1125230-SS-1216-M",
+      "LL-1125230-SS-1216-L",
+      "LL-1125230-SS-1824-M",
+      "LL-1125230-SS-1824-L"
+    ],
+    "style_images": {
+      "Classic Navy": 9115231327,
+      "Pine": 9115231409,
+      "Sandbar": 9115231531,
+      "Sunset": 9067410648
+    },
+    "text_version": 2,
+    "title": "Lake Winnebago Map Print, Unframed Wisconsin Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "variation_images_done": true
   },
   "lake-winnipesaukee": {
     "attributes_done": true,

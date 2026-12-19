@@ -60,7 +60,16 @@ def load_map_data(place: str, style: dict, osm_ref: str | None = None):
     ctx = G.Context()
     ctx.roads = G.build_roads(around, lake.proj, clip)
     ctx.water, ctx.rivers, ctx.streams = G.build_water(around, lake.proj, clip, lake.osm_ref)
-    ctx.places = G.build_places(osm.fetch_places(bbox), lake.proj, frame, lake.geom)
+    for attempt in range(5):  # public Overpass servers fail now and then; the town labels need them
+        try:
+            places = osm.fetch_places(bbox)
+            break
+        except RuntimeError:
+            if attempt == 4:
+                raise
+            import time
+            time.sleep(60 * (attempt + 1))
+    ctx.places = G.build_places(places, lake.proj, frame, lake.geom)
     return lake, frame, ctx, state_name
 
 
