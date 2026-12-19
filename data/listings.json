@@ -25,10 +25,18 @@
     "title": "Lake Minnetonka Map Print, Minnesota Lake House Decor, Minimalist Lake Map Poster, Cabin Wall Art, Lake Life Gift"
   },
   "lake-winnipesaukee": {
-    "images_done": true,
+    "attributes_done": true,
     "inventory_done": true,
     "lake_id": "63730",
     "listing_id": 4643857568,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "room_photo": true,
     "skus": [
       "LL-63730-CN-1216-M",
       "LL-63730-CN-1216-L",
@@ -47,6 +55,14 @@
       "LL-63730-SS-1824-M",
       "LL-63730-SS-1824-L"
     ],
-    "title": "Lake Winnipesaukee Map Print, New Hampshire Lake House Decor, Minimalist Lake Map Poster, Cabin Wall Art, Lake Life Gift"
+    "style_images": {
+      "Classic Navy": 9067396030,
+      "Pine": 9067396144,
+      "Sandbar": 9115216993,
+      "Sunset": 9067396310
+    },
+    "text_version": 2,
+    "title": "Lake Winnipesaukee Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "variation_images_done": true
   }
 }

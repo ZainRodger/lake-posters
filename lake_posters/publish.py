@@ -31,8 +31,8 @@ from pathlib import Path
 import requests
 from PIL import Image  # noqa: E402
 
-from . import etsy
-from .listings import STYLE_ORDER, lake_info, make_description, make_tags, make_title, pick_mockups
+from . import etsy, photos
+from .listings import STYLE_ORDER, lake_info, make_description, make_tags, make_title
 from .pricing import VARIANTS, _pf, load as load_prices
 from .styles import ROOT, slug
 
@@ -46,6 +46,19 @@ STYLE_CODE = {"Classic Navy": "CN", "Sandbar": "SB", "Pine": "PI", "Sunset": "SS
 SIZE_CODE = {"12x16 in": "1216", "18x24 in": "1824"}
 PAPER_CODE = {"Enhanced Matte": "M", "Premium Luster": "L"}
 QUANTITY = 999
+TEXT_VERSION = 2  # bump when titles, tags or descriptions change; older listings are updated
+PHOTO_SET = 2     # bump when the photo set changes; older listings get their images replaced
+# Listing attributes for taxonomy 2078: property_id -> (value_ids, values)
+ATTRIBUTES = {
+    145330288558: ([2342], ["Unframed"]),                      # Framing
+    406291158455: ([3460], ["Vertical"]),                      # Orientation
+    570246213621: ([5175], ["1"]),                             # Number of pieces
+    570246213622: ([5171], ["3:4"]),                           # Aspect ratio
+    145330288652: ([2393, 2395], ["Minimalist", "Rustic"]),    # Home style
+    145330288592: ([2351, 2354, 2352, 2353], ["Living room", "Bedroom", "Office", "Entryway"]),  # Room
+    400394338806: ([3644], ["Landscape & scenery"]),           # Art subject
+    148789511775: ([2316], ["No"]),                            # Can be personalized
+}
 
 
 def load_state() -> dict:
@@ -121,15 +134,29 @@ def inventory(lake_slug: str, styles: list[str], lid: str) -> dict:
             "readiness_state_on_property": []}
 
 
+def refresh_text(lake_slug: str) -> None:
+    """Bring an existing listing's title, tags, description and section up to the current copy."""
+    st = load_state()
+    rec = st[lake_slug]
+    info = lake_info(lake_slug)
+    styles = [s for s in STYLE_ORDER if s in info["styles"]]
+    res = etsy.call("PATCH", f"/shops/{SHOP['shop_id']}/listings/{rec['listing_id']}", data={
+        "title": make_title(info), "description": make_description(info, styles),
+        "tags": ",".join(make_tags(info)), "shop_section_id": SHOP["sections"][info["abbr"]]})
+    rec["title"] = res["title"]
+    rec["text_version"] = TEXT_VERSION
+    save_state(st)
+
+
 def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
+    if load_state().get(lake_slug, {}).get("listing_id") and \
+            load_state()[lake_slug].get("text_version") != TEXT_VERSION:
+        refresh_text(lake_slug)
     st = load_state()
     rec = st.get(lake_slug, {})
     info = lake_info(lake_slug)
     styles = [s for s in STYLE_ORDER if s in info["styles"]]
-    lead, mocks = pick_mockups(lake_slug, "Classic Navy")
-    if len(mocks) < 3:  # fewer accepted mockups (failed checks or the Gemini cap): publish with what there is
-        mocks = [m for m in (MOCKS / lake_slug).glob(f"{lake_slug}_classic-navy_18x24_*.jpg")] if (MOCKS / lake_slug).exists() else []
-        rec["mockups_short"] = 3 - len(mocks)
+    room = MOCKS / lake_slug / f"{lake_slug}_classic-navy_18x24_living-room.jpg"
     for style in styles:
         for size in SIZE_CODE:
             if not poster(lake_slug, style, size).exists():
@@ -147,31 +174,69 @@ def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
             "readiness_state_id": SHOP["readiness_state_id"],
             "production_partner_ids": ",".join(str(i) for i in SHOP["production_partner_ids"]),
             "tags": ",".join(make_tags(info)), "materials": "Paper,Archival ink",
+            "shop_section_id": SHOP["sections"][info["abbr"]],
             "should_auto_renew": "true", "is_customizable": "true", "is_taxable": "true",
             "item_dimensions_unit": "in"})
-        rec = {"listing_id": res["listing_id"], "lake_id": lid, "title": res["title"]}
+        rec = {"listing_id": res["listing_id"], "lake_id": lid, "title": res["title"], "text_version": TEXT_VERSION}
         st[lake_slug] = rec
         save_state(st)
     listing_id = rec["listing_id"]
 
-    if not rec.get("images_done"):
-        existing = etsy.call("GET", f"/listings/{listing_id}/images")["count"]
-        photos = [(m.name, m.read_bytes(), f"{info['name']} map print, Classic Navy style, framed in a "
-                   f"{m.stem.rsplit('_', 1)[1].replace('-', ' ')}") for m in mocks]
-        photos += [(f"{lake_slug}_{slug(s)}.jpg", photo_jpeg(poster(lake_slug, s, "18x24 in")),
-                    f"{info['name']}, {info['state']} map print in the {s} style. Map data OpenStreetMap contributors.")
-                   for s in styles]
-        for rank, (name, data, alt) in enumerate(photos[existing:], existing + 1):
-            etsy.call("POST", f"/shops/{sid}/listings/{listing_id}/images",
-                      files={"image": (name, data, "image/jpeg")}, data={"rank": rank, "alt_text": alt[:500]})
-        rec["images_done"] = True
+    if rec.get("photo_set") != PHOTO_SET:
+        old = [im["listing_image_id"] for im in etsy.call("GET", f"/listings/{listing_id}/images")["results"]]
+        ph = photos.build(lake_slug)
+        n, stl = info["name"], info["state"]
+        shots = [(ph["hero"], f"{n}, {stl} map print, Classic Navy style, unframed poster")]
+        if room.exists():
+            shots.append((room, f"{n} map print shown framed in a pine cabin living room (frame not included)"))
+        shots += [(ph["detail"], f"Close-up of the {n} print at actual size: shoreline, roads and towns"),
+                  (ph["sizes"], f"{n} poster in 12x16 and 18x24 inches, shown to scale"),
+                  (ph["unframed"], f"The {n} poster as it arrives: an unframed print")]
+        shots += [(ph[f"style:{s_}"], f"{n} map print in the {s_} style. Map data OpenStreetMap contributors.")
+                  for s_ in styles]
+        ids = {}
+        for rank, (path, alt) in enumerate(shots, 1):
+            r = etsy.call("POST", f"/shops/{sid}/listings/{listing_id}/images",
+                          files={"image": (path.name, path.read_bytes(), "image/jpeg")},
+                          data={"rank": rank, "alt_text": alt[:250]})
+            ids[path.name] = r["listing_image_id"]
+        for im in old:  # Etsy needs at least one image, so old photos go after the new ones are up
+            if im not in ids.values():
+                etsy.call("DELETE", f"/shops/{sid}/listings/{listing_id}/images/{im}")
+        rec["style_images"] = {s_: ids[ph[f"style:{s_}"].name] for s_ in styles}
+        rec["room_photo"] = room.exists()
+        rec["photo_set"] = PHOTO_SET
+        rec.pop("images_done", None)
+        rec.pop("variation_images_done", None)
         save_state(st)
 
-    if not rec.get("inventory_done"):
+    price_sig = {f"{k[0]}|{k[1]}": v for k, v in prices.items()}
+    if not rec.get("inventory_done") or rec.get("prices") != price_sig:
         etsy.call("PUT", f"/listings/{listing_id}/inventory", params={"max_variations_supported": "3"},
                   json=inventory(lake_slug, styles, lid))
         rec["inventory_done"] = True
+        rec["prices"] = price_sig
+        rec.pop("variation_images_done", None)
         rec["skus"] = [p["sku"] for p in inventory(lake_slug, styles, lid)["products"]]
+        save_state(st)
+
+    if not rec.get("variation_images_done"):
+        vids = {}
+        for prod in etsy.call("GET", f"/listings/{listing_id}/inventory")["products"]:
+            for pv in prod["property_values"]:
+                if pv["property_id"] == PROP_STYLE and pv["value_ids"]:
+                    vids[pv["values"][0]] = pv["value_ids"][0]
+        etsy.call("POST", f"/shops/{sid}/listings/{listing_id}/variation-images", json={"variation_images": [
+            {"property_id": PROP_STYLE, "value_id": vids[s_], "image_id": rec["style_images"][s_]}
+            for s_ in styles if s_ in vids]})
+        rec["variation_images_done"] = True
+        save_state(st)
+
+    if not rec.get("attributes_done"):
+        for pid, (vids_, vals) in ATTRIBUTES.items():
+            etsy.call("PUT", f"/shops/{sid}/listings/{listing_id}/properties/{pid}",
+                      data={"value_ids": ",".join(map(str, vids_)), "values": ",".join(vals)})
+        rec["attributes_done"] = True
         save_state(st)
 
     if activate and rec.get("state") != "active":
