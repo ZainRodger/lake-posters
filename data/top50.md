@@ -1,6 +1,6 @@
 # Top 50 lakes to list first
 
-Ranked by **km of residential lane within 150 m of the shore**, a proxy for lakeside homes measured from OpenStreetMap road data (Census TIGER, consistent across states). **Etsy listing counts are not measured**: Etsy blocks automated searches. Fill `data/etsy_counts.csv` from your own searches and rerun `python scripts/rank_lakes.py` to fold competition in.
+Ranked by homes near the shore only, measured as **km of residential lane within 150 m of the shore** (a proxy for lakeside homes from OpenStreetMap road data: Census TIGER, consistent across states). Etsy competition is not part of the ranking.
 
 OSM building counts are shown for context only: coverage is uneven (sparse in rural Michigan). *Waterfront share* = buildings within 100 m ÷ within 300 m; low values (e.g. Lake Monona) mean a city shore rather than cottages.
 

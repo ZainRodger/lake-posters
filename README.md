@@ -38,5 +38,5 @@ photos are kept in output/mockups/<lake>/rejected with the reason.
     python scripts/rank_lakes.py                      # data/lake_ranking.csv (see the script for the measure)
     python scripts/first_five.py 5                    # top 5: posters, mockups, drafts -> <review>/first-5
 
-Nothing is published anywhere. Etsy result counts can't be fetched automatically; fill
-data/etsy_counts.csv and rerun rank_lakes.py to include them.
+The ranking uses homes near the shore only (km of residential lane within 150 m of the shore);
+Etsy competition is not part of it.

@@ -1,8 +1,6 @@
-"""Rank candidate lakes by how built-up their shoreline is, adjusted for Etsy competition when
-counts are supplied.
+"""Rank candidate lakes by the homes near their shore.
 
     python scripts/rank_lakes.py                      # writes data/lake_ranking.csv
-    python scripts/rank_lakes.py --etsy data/etsy_counts.csv
 
 Ranking measure (a proxy for the number of lakeside homes): kilometres of residential lane
 (OSM highway=residential/unclassified/living_street) within ROAD_M metres of the shoreline. US roads
@@ -13,10 +11,7 @@ waterfront_share column (buildings within 100 m / within 300 m) helps spot those
 Also reported: OSM home-type buildings within 100 m and 300 m of the shore. OSM building coverage
 is uneven (good in NY and parts of WI, sparse in rural Michigan), so it is shown, not ranked on.
 
-Not measured: Etsy listings. Etsy blocks automated searches, so data/etsy_counts.csv (lake, state,
-etsy_results: the result count of an Etsy search for '<lake name> map') has to be filled in by hand.
-With it, score = road_km / (1 + etsy_results / ETSY_HALF): every ETSY_HALF competing listings halve
-the lake's score relative to an uncontested one. Without it, score = road_km.
+Etsy competition is deliberately not part of the ranking: score = road_km.
 """
 from __future__ import annotations
 
@@ -41,7 +36,6 @@ SHORE_M = 300
 ROAD_M = 150
 LANES = {"residential", "unclassified", "living_street"}
 WATERFRONT_M = 100
-ETSY_HALF = 100
 HOME_TYPES = {"yes", "house", "detached", "residential", "cabin", "bungalow", "semidetached_house",
               "static_caravan", "terrace", "apartments", "hut", "farm"}
 
@@ -77,7 +71,6 @@ def building_points(pbf_path: Path, boxes: np.ndarray) -> tuple[np.ndarray, np.n
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidates", type=Path, default=ROOT / "data/lake_candidates.csv")
-    ap.add_argument("--etsy", type=Path, default=ROOT / "data/etsy_counts.csv")
     ap.add_argument("--out", type=Path, default=ROOT / "data/lake_ranking.csv")
     a = ap.parse_args(argv)
 
@@ -118,29 +111,20 @@ def main(argv=None) -> int:
             r["waterfront_homes_100m"] = int(shapely.contains_xy(ring[1], x, y).sum())
             r["waterfront_share"] = round(r["waterfront_homes_100m"] / max(1, r["homes_within_300m"]), 2)
 
-    etsy = {}
-    if a.etsy.exists():
-        with open(a.etsy) as f:
-            for e in csv.DictReader(f):
-                if e.get("etsy_results", "").strip():
-                    etsy[(e["lake"].lower(), e["state"].upper())] = int(e["etsy_results"].replace(",", ""))
     for r in rows:
-        homes = r.get("shore_road_km") or 0
-        n = etsy.get((r["lake"].lower(), r["state"].upper()))
-        r["etsy_results"] = "" if n is None else n
-        r["score"] = round(homes / (1 + n / ETSY_HALF), 1) if n is not None else homes
+        r["score"] = r.get("shore_road_km") or 0
     rows.sort(key=lambda r: -float(r["score"] or 0))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
-    cols = ["rank", "lake", "state", "score", "shore_road_km", "waterfront_homes_100m", "homes_within_300m", "waterfront_share", "etsy_results", "lake_km2", "lat", "lon",
+    cols = ["rank", "lake", "state", "score", "shore_road_km", "waterfront_homes_100m", "homes_within_300m", "waterfront_share", "lake_km2", "lat", "lon",
             "osm_ref", "note"]
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         w.writerows({k: r.get(k, "") for k in cols} for r in rows)
-    print(f"wrote {a.out} ({'with' if etsy else 'without'} Etsy counts)")
+    print(f"wrote {a.out}")
     for r in rows[:15]:
-        print(f"  {r['rank']:>3} {r['lake']:<24} {r['state']}  roads={r.get('shore_road_km')}km  waterfront={r['waterfront_homes_100m']}  300m={r['homes_within_300m']}  share={r.get('waterfront_share')}  etsy={r['etsy_results']}")
+        print(f"  {r['rank']:>3} {r['lake']:<24} {r['state']}  roads={r.get('shore_road_km')}km  waterfront={r['waterfront_homes_100m']}  300m={r['homes_within_300m']}  share={r.get('waterfront_share')}")
     return 0
 
 
