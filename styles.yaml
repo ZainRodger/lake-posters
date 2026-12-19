@@ -3,7 +3,6 @@
 #
 # colors:     paper (poster background), land, lake (the named lake),
 #             water (other lakes, rivers, Great Lakes), roads, text, muted text
-# lake_gradient: optional list of colors (top to bottom) painted inside the lake
 # fonts:      file names in assets/fonts; title = lake name, label = state + coordinates,
 #             family = "The ___ Family" line, credit = OpenStreetMap credit (if credit_on_front)
 # tracking:   extra space between letters, as a fraction of the font size
@@ -18,12 +17,12 @@ defaults:
     map_bottom: 6.5         # map box runs from here to the top margin
     credit_y: 0.75
     credit_on_front: false  # OSM credit goes on the back label, packaging and listing instead
-    lake_padding: 0.10      # space around the lake, as a fraction of its larger side
+    lake_padding: 0.1667    # space each side, as a fraction of the lake's larger side: the lake spans 75% of the map box
     title_max_width: 13.0
   sizes:
     title: 80
     label: 19
-    coords: 12
+    coords: 18
     family: 34
     credit: 7
   tracking:
@@ -33,6 +32,12 @@ defaults:
   case:
     title: upper
     label: upper
+  towns:                    # 5-8 well-known towns: cities and towns first, then villages, by population
+    max: 8
+    size: 10
+    tracking: 0.12
+    case: upper
+    dot: 0.045              # dot radius, inches
   lines:
     road_major: 1.1
     road_mid: 0.75
@@ -53,11 +58,13 @@ styles:
       road_mid: "#959CA5"
       road_minor: "#B3B5B5"
       text: "#1E3554"
+      town: "#1E3554"
       muted: "#5E6E82"
       frame: "#1E3554"
     fonts:
       title: playfair-display-500-normal.ttf
       label: montserrat-500-normal.ttf
+      town: montserrat-500-normal.ttf
       coords: montserrat-400-normal.ttf
       family: playfair-display-400-italic.ttf
       credit: montserrat-400-normal.ttf
@@ -72,17 +79,18 @@ styles:
       road_major: "#B39F82"
       road_mid: "#C2AF93"
       road_minor: "#CDBDA2"
-      text: "#5A4A39"
-      muted: "#8A7760"
+      text: "#3E3124"
+      town: "#3E3124"
+      muted: "#6E5D49"
       frame: "#B39F82"
     fonts:
-      title: cormorant-garamond-500-normal.ttf
+      title: playfair-display-500-normal.ttf
       label: jost-500-normal.ttf
+      town: jost-500-normal.ttf
       coords: jost-400-normal.ttf
       family: cormorant-garamond-500-italic.ttf
       credit: jost-400-normal.ttf
-    sizes: { title: 88, family: 40 }
-    tracking: { title: 0.16 }
+    sizes: { family: 40 }
     lines: { lake_outline: 0.8 }
     outline_color: "#5E8884"
     texture: { file: textures/linen.jpg, strength: 0.35, dark: "#6B5A40", light: "#FFFFFF" }
@@ -97,16 +105,17 @@ styles:
       road_mid: "#4F6A58"
       road_minor: "#3E5747"
       text: "#E9E3D2"
+      town: "#E9E3D2"
       muted: "#A9B5A6"
       frame: "#E9E3D2"
     fonts:
-      title: oswald-500-normal.ttf
+      title: playfair-display-500-normal.ttf
       label: karla-500-normal.ttf
+      town: karla-500-normal.ttf
       coords: karla-400-normal.ttf
       family: karla-400-italic.ttf
       credit: karla-400-normal.ttf
-    sizes: { title: 84, family: 30 }
-    tracking: { title: 0.28 }
+    sizes: { family: 30 }
     texture: { file: paper.png, strength: 0.25, dark: "#0B1410", light: "#6E8A78" }
 
   Sunset:
@@ -119,15 +128,15 @@ styles:
       road_mid: "#D4B1A6"
       road_minor: "#DFC4B9"
       text: "#5B3450"
+      town: "#5B3450"
       muted: "#93677F"
       frame: "#5B3450"
-    lake_gradient: ["#F2B36B", "#E5806B", "#C45C78", "#6E4A7E"]
     fonts:
-      title: dm-serif-display-400-normal.ttf
+      title: playfair-display-500-normal.ttf
       label: karla-500-normal.ttf
+      town: karla-500-normal.ttf
       coords: karla-400-normal.ttf
       family: dm-serif-display-400-italic.ttf
       credit: karla-400-normal.ttf
-    sizes: { title: 86, family: 38 }
-    tracking: { title: 0.12 }
+    sizes: { family: 38 }
     texture: { file: textures/watercolor-paper.jpg, strength: 0.22, dark: "#5B3450", light: "#FFFFFF" }

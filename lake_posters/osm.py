@@ -107,3 +107,12 @@ def fetch_water(bbox: tuple[float, float, float, float]) -> dict:
 );
 out geom;"""
     return run_query(q, "nearby water")
+
+
+def fetch_places(bbox: tuple[float, float, float, float]) -> dict:
+    """Named cities, towns and villages (nodes) in the box, for the town labels."""
+    s, w, n, e = (round(v, 5) for v in bbox)
+    q = f"""[out:json][timeout:120];
+node["place"~"^(city|town|village)$"]["name"]({s},{w},{n},{e});
+out;"""
+    return run_query(q, "towns")

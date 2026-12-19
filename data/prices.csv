@@ -1,5 +1,5 @@
-size,paper,printful_variant_id,printful_product_usd,printful_shipping_usd,printful_total_usd,price_usd,etsy_fees_usd,profit_usd,margin,margin_without_offsite_ads
-12x16 in,Enhanced Matte,1349,13.25,8.00,21.25,48.99,12.60,15.14,30.9%,45.9%
-18x24 in,Enhanced Matte,1,15.25,8.00,23.25,52.99,13.59,16.15,30.5%,45.5%
-12x16 in,Premium Luster,6875,15.25,8.00,23.25,52.99,13.59,16.15,30.5%,45.5%
-18x24 in,Premium Luster,6880,18.75,8.00,26.75,60.99,15.58,18.66,30.6%,45.6%
+size,paper,printful_variant_id,printful_product_usd,printful_shipping_usd,printful_total_usd,price_usd,target_usd,etsy_fees_usd,profit_usd,margin,margin_if_offsite_ad_sale
+12x16 in,Enhanced Matte,1349,13.25,8.00,21.25,36.99,34.99,4.08,11.66,31.5%,16.5%
+18x24 in,Enhanced Matte,1,15.25,8.00,23.25,44.99,44.99,4.86,16.88,37.5%,22.5%
+12x16 in,Premium Luster,6875,15.25,8.00,23.25,39.99,39.99,4.37,12.37,30.9%,15.9%
+18x24 in,Premium Luster,6880,18.75,8.00,26.75,47.99,47.99,5.15,16.09,33.5%,18.5%

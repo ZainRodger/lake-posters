@@ -10,8 +10,12 @@ the US only; outside the US Printful charges about $13.99, which these prices do
 Etsy fees for a US shop (Etsy's published schedule; etsy.com/legal/fees blocks automated reads, so
 these are not machine-verified and are set on the high side):
   listing/renewal $0.20 per sale, transaction 6.5% of the item price, payment processing 3% + $0.25
-  of the order total including sales tax (tax assumed up to 10%, so 3.3% of the price), and Offsite
-  Ads 15% on sales Etsy attributes to an ad. Offsite Ads is included, so the margin holds even then.
+  of the order total including sales tax (tax assumed up to 10%, so 3.3% of the price).
+Offsite Ads (15% on ad-attributed sales) is NOT in the floor: the shop opts out (Shop Manager >
+Settings > Advertising; shops under $10k a year can). The Etsy API has no setting for it.
+
+Prices aim at TARGETS (matte; luster = matte + LUSTER_DELTA) and are raised to the lowest $X.99 that
+keeps MIN_MARGIN wherever a target falls short.
 """
 from __future__ import annotations
 
@@ -30,6 +34,9 @@ PROCESSING_PCT, PROCESSING_FIXED, TAX_HEADROOM = 0.03, 0.25, 0.10
 OFFSITE_ADS = 0.15
 STORE_ID = "19260365"
 US_SHIPPING_FLOOR = 8.00
+
+TARGETS = {"12x16 in": 34.99, "18x24 in": 44.99}
+LUSTER_DELTA = 3.00
 
 # (Etsy option label, Printful product, Printful catalog variant id)
 PAPERS = {"Enhanced Matte": 1, "Premium Luster": 171}
@@ -63,27 +70,35 @@ def fees(price: float, offsite: bool = True) -> float:
             + (OFFSITE_ADS * price if offsite else 0))
 
 
-def min_price(cost: float) -> float:
-    variable = TRANSACTION + PROCESSING_PCT * (1 + TAX_HEADROOM) + OFFSITE_ADS + MIN_MARGIN
+def min_price(cost: float, offsite: bool = False) -> float:
+    variable = TRANSACTION + PROCESSING_PCT * (1 + TAX_HEADROOM) + (OFFSITE_ADS if offsite else 0) + MIN_MARGIN
     return (cost + LISTING_FEE + PROCESSING_FIXED) / (1 - variable)
 
 
-def retail(cost: float) -> float:
-    """Smallest $X.99 at or above the floor."""
-    return math.ceil(min_price(cost) - 0.99) + 0.99
+def floor_99(x: float) -> float:
+    """Smallest $X.99 at or above x."""
+    return math.ceil(x - 0.99) + 0.99
+
+
+def retail(cost: float, size: str, paper: str, matte_price: float | None = None) -> float:
+    target = TARGETS[size] if paper == "Enhanced Matte" else (matte_price or TARGETS[size]) + LUSTER_DELTA
+    return max(target, floor_99(min_price(cost)))
 
 
 def build() -> list[dict]:
-    rows = []
-    for (size, paper), vid in VARIANTS.items():
+    rows, matte = [], {}
+    for (size, paper), vid in sorted(VARIANTS.items(), key=lambda kv: kv[0][1] != "Enhanced Matte"):
         product, ship = printful_cost(vid)
         cost = product + ship
-        p = retail(cost)
+        p = retail(cost, size, paper, matte.get(size))
+        if paper == "Enhanced Matte":
+            matte[size] = p
         rows.append({"size": size, "paper": paper, "printful_variant_id": vid, "printful_product_usd": f"{product:.2f}",
                      "printful_shipping_usd": f"{ship:.2f}", "printful_total_usd": f"{cost:.2f}", "price_usd": f"{p:.2f}",
-                     "etsy_fees_usd": f"{fees(p):.2f}", "profit_usd": f"{p - cost - fees(p):.2f}",
-                     "margin": f"{(p - cost - fees(p)) / p:.1%}",
-                     "margin_without_offsite_ads": f"{(p - cost - fees(p, False)) / p:.1%}"})
+                     "target_usd": f"{TARGETS[size] if paper == 'Enhanced Matte' else matte[size] + LUSTER_DELTA:.2f}",
+                     "etsy_fees_usd": f"{fees(p, False):.2f}", "profit_usd": f"{p - cost - fees(p, False):.2f}",
+                     "margin": f"{(p - cost - fees(p, False)) / p:.1%}",
+                     "margin_if_offsite_ad_sale": f"{(p - cost - fees(p)) / p:.1%}"})
     return rows
 
 

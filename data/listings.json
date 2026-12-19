@@ -1,4 +1,29 @@
 {
+  "lake-minnetonka": {
+    "images_done": true,
+    "inventory_done": true,
+    "lake_id": "241724",
+    "listing_id": 4643897026,
+    "skus": [
+      "LL-241724-CN-1216-M",
+      "LL-241724-CN-1216-L",
+      "LL-241724-CN-1824-M",
+      "LL-241724-CN-1824-L",
+      "LL-241724-PI-1216-M",
+      "LL-241724-PI-1216-L",
+      "LL-241724-PI-1824-M",
+      "LL-241724-PI-1824-L",
+      "LL-241724-SB-1216-M",
+      "LL-241724-SB-1216-L",
+      "LL-241724-SB-1824-M",
+      "LL-241724-SB-1824-L",
+      "LL-241724-SS-1216-M",
+      "LL-241724-SS-1216-L",
+      "LL-241724-SS-1824-M",
+      "LL-241724-SS-1824-L"
+    ],
+    "title": "Lake Minnetonka Map Print, Minnesota Lake House Decor, Minimalist Lake Map Poster, Cabin Wall Art, Lake Life Gift"
+  },
   "lake-winnipesaukee": {
     "images_done": true,
     "inventory_done": true,

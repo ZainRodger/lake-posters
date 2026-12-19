@@ -148,6 +148,32 @@ class Context:
     water: object = None          # nearby lakes / ponds / river areas (+ sea from coastline)
     rivers: list = field(default_factory=list)
     streams: list = field(default_factory=list)
+    places: list = field(default_factory=list)  # (name, x, y, rank) in projected metres, best first
+
+
+PLACE_RANK = {"city": 0, "town": 1, "village": 2}
+
+
+def build_places(data: dict, proj: Projector, frame: Polygon, lake_geom, inset: float = 0.06) -> list:
+    """Towns worth labelling: inside the map (away from its edge), on land, cities and towns before
+    villages, then by population."""
+    minx, miny, maxx, maxy = frame.bounds
+    dx, dy = (maxx - minx) * inset, (maxy - miny) * inset
+    inner = box(minx + dx, miny + dy, maxx - dx, maxy - dy)
+    out = []
+    for el in data.get("elements", []):
+        t = el.get("tags", {})
+        x, y = proj.fwd.transform(el["lon"], el["lat"])
+        pt = Point(x, y)
+        if not inner.contains(pt) or lake_geom.contains(pt):
+            continue
+        try:
+            pop = int(str(t.get("population", "0")).replace(",", "").split()[0])
+        except ValueError:
+            pop = 0
+        out.append((t["name"], x, y, PLACE_RANK.get(t.get("place"), 3), pop))
+    out.sort(key=lambda r: (r[3], -r[4]))
+    return [(n, x, y, r) for n, x, y, r, _ in out]
 
 
 def build_roads(features: list[dict], proj: Projector, clip: Polygon) -> dict:

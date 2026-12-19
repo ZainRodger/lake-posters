@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -38,15 +39,16 @@ def review_root() -> Path:
 
 
 def lake_info(lake_slug: str) -> dict:
-    """Name, state and coordinates as printed on the posters (from the render sidecars)."""
+    """Name, state, coordinates and labelled towns as printed on the posters (from the render sidecars)."""
     sides = sorted((OUTPUT / lake_slug).glob("*_18x24.json"))
     if not sides:
         raise FileNotFoundError(f"no rendered posters for {lake_slug} in {OUTPUT / lake_slug}")
-    text = json.loads(sides[0].read_text())["text"]
+    side = json.loads(sides[0].read_text())
+    text = side["text"]
     from .states import resolve_state
     abbr = resolve_state(text[1].title())[0].split("-")[1]
     return {"slug": lake_slug, "name": text[0].title(), "state": text[1].title(), "coords": text[2], "abbr": abbr,
-            "styles": [json.loads(s.read_text())["style"] for s in sides]}
+            "towns": side.get("towns", []), "styles": [json.loads(s.read_text())["style"] for s in sides]}
 
 
 def pick_mockups(lake_slug: str, style: str | None = None) -> tuple[str | None, list[Path]]:
@@ -68,25 +70,36 @@ def _fit_title(parts: list[str]) -> str:
 
 def make_title(info: dict) -> str:
     n, st = info["name"], info["state"]
-    return _fit_title([f"{n} Map Print", f"{st} Lake House Decor", "Minimalist Lake Map Poster",
-                       "Cabin Wall Art", "Lake Life Gift"])
+    return _fit_title([f"{n} Map Print", f"Unframed {st} Lake Poster", "Lake House Decor", "Cabin Wall Art",
+                       "Lake Lover Gift"])
+
+
+def _tag_ok(t: str) -> bool:
+    return len(t) <= TAG_MAX and re.fullmatch(r"[\w\s'-]+", t) is not None
 
 
 def make_tags(info: dict) -> list[str]:
+    """13 tags: the lake, the state, gifts, up to 3 labelled towns, then general wall-art terms."""
     n, st = info["name"].lower(), info["state"].lower()
-    lat = float(info["coords"].split("°")[0])
-    regional = ["up north", f"northern {st}"] if st == "michigan" and lat >= 44 else [f"{st} lake", f"{st} lake life"]
     short = " ".join(w for w in n.split() if w != "lake")  # "lake winnipesaukee" -> "winnipesaukee"
     abbr = info.get("abbr", "").lower()
-    # Short-name and abbreviation tags come last: only long names that lose their own tags to the
-    # 20-character limit need them, and "torch map" alone would match flashlights.
-    candidates = [n, f"{n} map", f"{n} {st}", f"{st} lake map", *regional, "lake house decor",
-                  "lake map print", "lake art print", "lake house gift", "cabin wall art", "lake life",
-                  "minimalist map", "lake gift", f"{short} map", f"{short} {abbr}".strip(),
-                  f"{abbr} lake map".strip(), "lake poster", "housewarming gift", "lake cabin decor"]
+    towns = [t.lower() for t in info.get("towns", [])]
+    town_tags = []
+    for t in towns:
+        for cand in (f"{t} {abbr}", t):
+            if _tag_ok(cand) and cand not in (n, short):
+                town_tags.append(cand)
+                break
+        if len(town_tags) == 3:
+            break
+    # Short-name and abbreviation tags come after the full name: only long names that lose their own tags
+    # to the 20-character limit need them, and "torch map" alone would match flashlights.
+    candidates = [n, f"{n} map", f"{st} lake map", "lake lover gift", "housewarming gift", *town_tags,
+                  f"{short} map", f"{short} {abbr}".strip(), "lake house decor", "lake map print", "cabin wall art",
+                  f"{abbr} lake map".strip(), "lake poster", "minimalist map", "lake art print"]
     tags, seen = [], set()
     for t in candidates:
-        if len(t) <= TAG_MAX and t not in seen:
+        if _tag_ok(t) and t not in seen:
             tags.append(t)
             seen.add(t)
         if len(tags) == 13:
@@ -96,21 +109,31 @@ def make_tags(info: dict) -> list[str]:
 
 def make_description(info: dict, styles: list[str]) -> str:
     n, st = info["name"], info["state"]
-    return f"""{n}, drawn from real map data: the true shoreline, nearby water and the roads around it, with nothing else to clutter the view. A quiet, minimalist print for the cabin, the cottage, or anyone who counts the days until they're back on the water.
+    towns = info.get("towns", [])
+    around = f", with {', '.join(towns[:-1])} and {towns[-1]} marked" if len(towns) > 1 else ""
+    return f"""{n} map print, {st}: an unframed lake map poster showing the true shoreline, the water and roads around it{around}.
 
-Each print is titled with the lake's name, the state and its exact coordinates ({info['coords'].replace('   ', ' ')}).
+The lake's name, the state and its coordinates ({info['coords'].replace('   ', ' ')}) are printed beneath the map.
 
-STYLES: {", ".join(styles)}. The first photos show Classic Navy; the flat images show every style.
-SIZES: {", ".join(SIZES)}
-PAPER: Enhanced Matte (museum-quality matte paper, 189 g/m², 10.3 mil) or Premium Luster (semi-gloss photo paper, 10 mil).
-
-FRAME NOT INCLUDED. The room photos show how the print looks framed.
-
-MADE TO ORDER. I design every map; each print is made to order by my production partner, Printful, and shipped from their US print facility. Ships in 2-5 business days, with free shipping in the US.
+Style: {", ".join(styles)}. Choose one; each has its own photo.
+Size: 12x16 in or 18x24 in. The size photo shows them side by side.
+Paper: Enhanced Matte (thick 189 g/m² matte paper) or Premium Luster (semi-gloss photo paper).
+Unframed: the room photo shows a frame for scale only.
 
 WANT IT PERSONAL? Message the shop before ordering if you'd like a custom name, a date or a spot marked.
 
-ANY LAKE, ANYWHERE. Don't see your lake? Send a message with the lake name and state.
+Shipping and timing
+Each print is made to order. It ships in 2-5 business days and usually arrives 4-6 business days later, rolled in a tube. Shipping is free within the US; I ship to the US only.
+
+Damaged or misprinted?
+Send me a photo within 30 days of delivery and I'll reprint it free.
+
+FAQ
+Is it framed? No, prints are unframed.
+How long until it arrives? Usually 1-2 weeks from your order.
+Can you make a different lake? Yes. Message me with the lake name and state.
+
+I design every map at Lake Line Studio. My production partner, Printful, prints and ships it from the US.
 
 Colors may look slightly different on screen than in print.
 

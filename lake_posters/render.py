@@ -101,7 +101,7 @@ class Typeset:
         ext = TextPath((0, 0), "H", prop=fp).get_extents()
         return ext.y1  # points
 
-    def draw(self, text, fname, size, x_in, y_in, color, tracking=0.0, ha="center", zorder=4):
+    def draw(self, text, fname, size, x_in, y_in, color, tracking=0.0, ha="center", zorder=4, halo=None):
         ft = self._ft(fname)
         ft.set_size(size, 72)
         fp = FontProperties(fname=str(FONT_DIR / fname), size=size)
@@ -124,6 +124,9 @@ class Typeset:
             return
         path = MplPath(np.concatenate(verts), np.concatenate(codes))
         tr = Affine2D().scale(1 / 72).translate(x_in, y_in) + self.fig.dpi_scale_trans
+        if halo:  # (color, width in points): a thin outline in the paper color keeps labels legible over water
+            self.fig.add_artist(PathPatch(path, transform=tr, facecolor=halo[0], edgecolor=halo[0], lw=halo[1],
+                                          joinstyle="round", zorder=zorder - 0.01))
         self.fig.add_artist(PathPatch(path, transform=tr, facecolor=color, lw=0, zorder=zorder))
 
 
@@ -175,6 +178,51 @@ def texture_overlay(fig, style, W, H):
     pw = min(PDF_TEXTURE_MAX_W, t.shape[1])
     pdf_t = np.asarray(Image.fromarray(t).resize((pw, int(pw * t.shape[0] / t.shape[1])), Image.BILINEAR))
     return im, _texture_rgba(pdf_t, tex)
+
+
+# ---------- town labels ----------
+
+def draw_places(fig, ts, places, style, bounds, box_in, s, lake_path, ax) -> list[str]:
+    """Label up to max_towns towns (dot + name), best first, skipping any label that would overlap
+    another label, the lake or the map edge. Returns the names drawn."""
+    T = style.get("towns", {})
+    if not places or not T.get("max", 0):
+        return []
+    C, F = style["colors"], style["fonts"]
+    minx, miny, maxx, maxy = bounds
+    mx, my, mw, mh = box_in
+    size, trk, dot = T["size"] * s, T.get("tracking", 0.12), T.get("dot", 0.045) * s
+    cap = ts.cap_height(F["town"], size) / 72
+    pad = 0.06 * s
+    to_in = lambda x, y: (mx + (x - minx) / (maxx - minx) * mw, my + (y - miny) / (maxy - miny) * mh)  # noqa: E731
+    from_in = lambda X, Y: (minx + (X - mx) / mw * (maxx - minx), miny + (Y - my) / mh * (maxy - miny))  # noqa: E731
+    taken, drawn = [], []
+    for name, x, y, _rank in places:
+        if len(drawn) >= T["max"]:
+            break
+        label = name.upper() if T.get("case") == "upper" else name
+        X, Y = to_in(x, y)
+        w = ts.width(label, F["town"], size, trk) / 72
+        for side in (1, -1):
+            x0 = X + side * (dot + 0.07 * s) - (w if side < 0 else 0)
+            rect = (x0 - pad, Y - cap / 2 - pad, x0 + w + pad, Y + cap / 2 + pad)
+            if rect[0] < mx + 0.1 * s or rect[2] > mx + mw - 0.1 * s:
+                continue
+            if any(not (rect[2] < r[0] or rect[0] > r[2] or rect[3] < r[1] or rect[1] > r[3]) for r in taken):
+                continue
+            corners = [from_in(a, b) for a in (rect[0], rect[2], (rect[0] + rect[2]) / 2) for b in (rect[1], rect[3], Y)]
+            if any(lake_path.contains_point(c) for c in corners):
+                continue
+            break
+        else:
+            continue
+        ax.add_patch(plt.Circle((x, y), radius=dot / mw * (maxx - minx), facecolor=C["town"], lw=0, zorder=4))
+        ts.draw(label, F["town"], size, x0, Y - cap / 2, C["town"], tracking=trk, ha="left", zorder=6,
+                halo=(C["land"], 2.2 * s))
+        taken.append(rect)
+        taken.append((X - dot - pad, Y - dot - pad, X + dot + pad, Y + dot + pad))
+        drawn.append(name)
+    return drawn
 
 
 # ---------- poster ----------
@@ -267,7 +315,7 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
     rows = [  # text, font key, size, tracking, color, gap above (in, at 18x24)
         (title, "title", title_size, TR["title"], C["text"], 0),
         (_case(state_name, case.get("label")), "label", SZ["label"] * s, TR["label"], C["text"], 0.42),
-        (format_coords(lake.lat, lake.lon), "coords", SZ["coords"] * s, TR["coords"], C["muted"], 0.2),
+        (format_coords(lake.lat, lake.lon), "coords", SZ["coords"] * s, TR["coords"], C.get("coords", C["text"]), 0.26),
     ]
     if family:
         rows.append((family, "family", SZ["family"] * s, 0.0, C["text"], 0.55))
@@ -279,6 +327,8 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
     for (text, k, size, trk, color, gap), h in zip(rows, heights):
         y -= gap * s + h
         ts.draw(text, F[k], size, W / 2, y, color, tracking=trk)
+
+    towns = draw_places(fig, ts, ctx.places, style, (minx, miny, maxx, maxy), (mx, my, mw, mh), s, lake_path, ax)
 
     if style["layout"].get("credit_on_front"):
         ts.draw(OSM_CREDIT, F["credit"], SZ["credit"] * s,
@@ -297,6 +347,7 @@ def render(lake, ctx, frame, style, state_name, family, size_key, out_base: Path
     plt.close(fig)
     Image.open(png).convert("RGB").save(png, dpi=(DPI, DPI), optimize=False)
     out_base.with_suffix(".json").write_text(json.dumps(
-        {"text": poster_text(lake, style, state_name, family), "style": style["name"], "size": size_key},
+        {"text": poster_text(lake, style, state_name, family), "style": style["name"], "size": size_key,
+         "towns": towns},
         ensure_ascii=False, indent=2))
     return [png, pdf]
