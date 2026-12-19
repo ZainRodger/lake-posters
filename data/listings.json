@@ -76,11 +76,159 @@
     "url": "https://www.etsy.com/listing/4644061748/canandaigua-lake-map-print-unframed-new",
     "variation_images_done": true
   },
+  "cass-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "419366",
+    "listing_id": 4644066848,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459473,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cass-lake/cass-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459545,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cass-lake/cass-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459594,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cass-lake/cass-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459680,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/cass-lake/cass-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-419366-CN-1216-M",
+      "LL-419366-CN-1216-L",
+      "LL-419366-CN-1824-M",
+      "LL-419366-CN-1824-L",
+      "LL-419366-PI-1216-M",
+      "LL-419366-PI-1216-L",
+      "LL-419366-PI-1824-M",
+      "LL-419366-PI-1824-L",
+      "LL-419366-SB-1216-M",
+      "LL-419366-SB-1216-L",
+      "LL-419366-SB-1824-M",
+      "LL-419366-SB-1824-L",
+      "LL-419366-SS-1216-M",
+      "LL-419366-SS-1216-L",
+      "LL-419366-SS-1824-M",
+      "LL-419366-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115597731,
+      "Pine": 9115597811,
+      "Sandbar": 9115597905,
+      "Sunset": 9115598037
+    },
+    "text_version": 2,
+    "title": "Cass Lake Map Print, Unframed Michigan Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644066848/cass-lake-map-print-unframed-michigan",
+    "variation_images_done": true
+  },
   "castle-rock-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
     "lake_id": "3105537",
     "listing_id": 4644063334,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150454825,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/castle-rock-lake/castle-rock-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455006,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/castle-rock-lake/castle-rock-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455126,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/castle-rock-lake/castle-rock-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455178,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/castle-rock-lake/castle-rock-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-3105537-CN-1216-M",
+      "LL-3105537-CN-1216-L",
+      "LL-3105537-CN-1824-M",
+      "LL-3105537-CN-1824-L",
+      "LL-3105537-PI-1216-M",
+      "LL-3105537-PI-1216-L",
+      "LL-3105537-PI-1824-M",
+      "LL-3105537-PI-1824-L",
+      "LL-3105537-SB-1216-M",
+      "LL-3105537-SB-1216-L",
+      "LL-3105537-SB-1824-M",
+      "LL-3105537-SB-1824-L",
+      "LL-3105537-SS-1216-M",
+      "LL-3105537-SS-1216-L",
+      "LL-3105537-SS-1824-M",
+      "LL-3105537-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067750890,
+      "Pine": 9115571865,
+      "Sandbar": 9115571953,
+      "Sunset": 9067751100
+    },
     "text_version": 2,
-    "title": "Castle Rock Lake Map Print, Unframed Wisconsin Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+    "title": "Castle Rock Lake Map Print, Unframed Wisconsin Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644063334/castle-rock-lake-map-print-unframed",
+    "variation_images_done": true
   },
   "cayuga-lake": {
     "attributes_done": true,
@@ -313,6 +461,160 @@
     "url": "https://www.etsy.com/listing/4644066889/great-sacandaga-lake-map-print-unframed",
     "variation_images_done": true
   },
+  "green-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "3314399",
+    "listing_id": 4644066490,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459223,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/green-lake/green-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459289,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/green-lake/green-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459340,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/green-lake/green-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150459384,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/green-lake/green-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-3314399-CN-1216-M",
+      "LL-3314399-CN-1216-L",
+      "LL-3314399-CN-1824-M",
+      "LL-3314399-CN-1824-L",
+      "LL-3314399-PI-1216-M",
+      "LL-3314399-PI-1216-L",
+      "LL-3314399-PI-1824-M",
+      "LL-3314399-PI-1824-L",
+      "LL-3314399-SB-1216-M",
+      "LL-3314399-SB-1216-L",
+      "LL-3314399-SB-1824-M",
+      "LL-3314399-SB-1824-L",
+      "LL-3314399-SS-1216-M",
+      "LL-3314399-SS-1216-L",
+      "LL-3314399-SS-1824-M",
+      "LL-3314399-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067774090,
+      "Pine": 9115595267,
+      "Sandbar": 9115595385,
+      "Sunset": 9115595465
+    },
+    "text_version": 2,
+    "title": "Green Lake Map Print, Unframed Wisconsin Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644066490/green-lake-map-print-unframed-wisconsin",
+    "variation_images_done": true
+  },
+  "gull-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "911711",
+    "listing_id": 4644065050,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457315,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/gull-lake/gull-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457389,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/gull-lake/gull-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457439,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/gull-lake/gull-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457529,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/gull-lake/gull-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-911711-CN-1216-M",
+      "LL-911711-CN-1216-L",
+      "LL-911711-CN-1824-M",
+      "LL-911711-CN-1824-L",
+      "LL-911711-PI-1216-M",
+      "LL-911711-PI-1216-L",
+      "LL-911711-PI-1824-M",
+      "LL-911711-PI-1824-L",
+      "LL-911711-SB-1216-M",
+      "LL-911711-SB-1216-L",
+      "LL-911711-SB-1824-M",
+      "LL-911711-SB-1824-L",
+      "LL-911711-SS-1216-M",
+      "LL-911711-SS-1216-L",
+      "LL-911711-SS-1824-M",
+      "LL-911711-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067763170,
+      "Pine": 9115584129,
+      "Sandbar": 9115584223,
+      "Sunset": 9115584303
+    },
+    "text_version": 2,
+    "title": "Gull Lake Map Print, Unframed Minnesota Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644065050/gull-lake-map-print-unframed-minnesota",
+    "variation_images_done": true
+  },
   "houghton-lake": {
     "attributes_done": true,
     "inventory_done": true,
@@ -391,10 +693,81 @@
     "variation_images_done": true
   },
   "keuka-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
     "lake_id": "13761315",
     "listing_id": 4644044305,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455172,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455244,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455292,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455347,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/keuka-lake/keuka-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-13761315-CN-1216-M",
+      "LL-13761315-CN-1216-L",
+      "LL-13761315-CN-1824-M",
+      "LL-13761315-CN-1824-L",
+      "LL-13761315-PI-1216-M",
+      "LL-13761315-PI-1216-L",
+      "LL-13761315-PI-1824-M",
+      "LL-13761315-PI-1824-L",
+      "LL-13761315-SB-1216-M",
+      "LL-13761315-SB-1216-L",
+      "LL-13761315-SB-1824-M",
+      "LL-13761315-SB-1824-L",
+      "LL-13761315-SS-1216-M",
+      "LL-13761315-SS-1216-L",
+      "LL-13761315-SS-1824-M",
+      "LL-13761315-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115573411,
+      "Pine": 9067752724,
+      "Sandbar": 9067752804,
+      "Sunset": 9115573683
+    },
     "text_version": 2,
-    "title": "Keuka Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+    "title": "Keuka Lake Map Print, Unframed New York Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644044305/keuka-lake-map-print-unframed-new-york",
+    "variation_images_done": true
   },
   "lake-charlevoix": {
     "attributes_done": true,
@@ -639,6 +1012,40 @@
       "18x24 in|Enhanced Matte": 44.99,
       "18x24 in|Premium Luster": 47.99
     },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455322,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-sunapee/lake-sunapee_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455386,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-sunapee/lake-sunapee_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455473,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-sunapee/lake-sunapee_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150455536,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-sunapee/lake-sunapee_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
     "room_photo": true,
     "skus": [
       "LL-1190525-CN-1216-M",
@@ -658,6 +1065,7 @@
       "LL-1190525-SS-1824-M",
       "LL-1190525-SS-1824-L"
     ],
+    "state": "active",
     "style_images": {
       "Classic Navy": 9067748148,
       "Pine": 9067748258,
@@ -666,6 +1074,7 @@
     },
     "text_version": 2,
     "title": "Lake Sunapee Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644070111/lake-sunapee-map-print-unframed-new",
     "variation_images_done": true
   },
   "lake-vermilion": {
@@ -897,6 +1306,83 @@
     "text_version": 2,
     "title": "Lake Winnipesaukee Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
     "url": "https://www.etsy.com/listing/4643857568/lake-winnipesaukee-map-print-unframed",
+    "variation_images_done": true
+  },
+  "lake-winnisquam": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "422580",
+    "listing_id": 4644071819,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150456899,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnisquam/lake-winnisquam_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150456935,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnisquam/lake-winnisquam_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457068,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnisquam/lake-winnisquam_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150457158,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnisquam/lake-winnisquam_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-422580-CN-1216-M",
+      "LL-422580-CN-1216-L",
+      "LL-422580-CN-1824-M",
+      "LL-422580-CN-1824-L",
+      "LL-422580-PI-1216-M",
+      "LL-422580-PI-1216-L",
+      "LL-422580-PI-1824-M",
+      "LL-422580-PI-1824-L",
+      "LL-422580-SB-1216-M",
+      "LL-422580-SB-1216-L",
+      "LL-422580-SB-1824-M",
+      "LL-422580-SB-1824-L",
+      "LL-422580-SS-1216-M",
+      "LL-422580-SS-1216-L",
+      "LL-422580-SS-1824-M",
+      "LL-422580-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067760702,
+      "Pine": 9115581507,
+      "Sandbar": 9115581595,
+      "Sunset": 9067760954
+    },
+    "text_version": 2,
+    "title": "Lake Winnisquam Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644071819/lake-winnisquam-map-print-unframed-new",
     "variation_images_done": true
   },
   "lake-wissota": {
