@@ -615,6 +615,83 @@
     "url": "https://www.etsy.com/listing/4644090656/detroit-lake-map-print-unframed",
     "variation_images_done": true
   },
+  "great-east-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "10554807",
+    "listing_id": 4644106203,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150495778,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/great-east-lake/great-east-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150495853,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/great-east-lake/great-east-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150495935,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/great-east-lake/great-east-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150495998,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/great-east-lake/great-east-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-10554807-CN-1216-M",
+      "LL-10554807-CN-1216-L",
+      "LL-10554807-CN-1824-M",
+      "LL-10554807-CN-1824-L",
+      "LL-10554807-PI-1216-M",
+      "LL-10554807-PI-1216-L",
+      "LL-10554807-PI-1824-M",
+      "LL-10554807-PI-1824-L",
+      "LL-10554807-SB-1216-M",
+      "LL-10554807-SB-1216-L",
+      "LL-10554807-SB-1824-M",
+      "LL-10554807-SB-1824-L",
+      "LL-10554807-SS-1216-M",
+      "LL-10554807-SS-1216-L",
+      "LL-10554807-SS-1824-M",
+      "LL-10554807-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115815939,
+      "Pine": 9067994150,
+      "Sandbar": 9115816103,
+      "Sunset": 9115816195
+    },
+    "text_version": 2,
+    "title": "Great East Lake Map Print, Unframed New Hampshire Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644106203/great-east-lake-map-print-unframed-new",
+    "variation_images_done": true
+  },
   "great-sacandaga-lake": {
     "attributes_done": true,
     "inventory_done": true,
