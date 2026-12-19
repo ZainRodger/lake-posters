@@ -846,6 +846,83 @@
     "url": "https://www.etsy.com/listing/4644082973/gun-lake-map-print-unframed-michigan",
     "variation_images_done": true
   },
+  "hamlin-lake": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "16131699",
+    "listing_id": 4644087813,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150476659,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hamlin-lake/hamlin-lake_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150476796,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hamlin-lake/hamlin-lake_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150476873,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hamlin-lake/hamlin-lake_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150476979,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/hamlin-lake/hamlin-lake_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-16131699-CN-1216-M",
+      "LL-16131699-CN-1216-L",
+      "LL-16131699-CN-1824-M",
+      "LL-16131699-CN-1824-L",
+      "LL-16131699-PI-1216-M",
+      "LL-16131699-PI-1216-L",
+      "LL-16131699-PI-1824-M",
+      "LL-16131699-PI-1824-L",
+      "LL-16131699-SB-1216-M",
+      "LL-16131699-SB-1216-L",
+      "LL-16131699-SB-1824-M",
+      "LL-16131699-SB-1824-L",
+      "LL-16131699-SS-1216-M",
+      "LL-16131699-SS-1216-L",
+      "LL-16131699-SS-1824-M",
+      "LL-16131699-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115694009,
+      "Pine": 9067872966,
+      "Sandbar": 9067873022,
+      "Sunset": 9115694275
+    },
+    "text_version": 2,
+    "title": "Hamlin Lake Map Print, Unframed Michigan Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644087813/hamlin-lake-map-print-unframed-michigan",
+    "variation_images_done": true
+  },
   "higgins-lake": {
     "attributes_done": true,
     "inventory_done": true,
@@ -1243,6 +1320,40 @@
       "18x24 in|Enhanced Matte": 44.99,
       "18x24 in|Premium Luster": 47.99
     },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150471445,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-leelanau/lake-leelanau_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150471613,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-leelanau/lake-leelanau_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150471794,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-leelanau/lake-leelanau_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150471980,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-leelanau/lake-leelanau_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
     "room_photo": true,
     "skus": [
       "LL-4431069-CN-1216-M",
@@ -1262,6 +1373,7 @@
       "LL-4431069-SS-1824-M",
       "LL-4431069-SS-1824-L"
     ],
+    "state": "active",
     "style_images": {
       "Classic Navy": 9115662943,
       "Pine": 9067841794,
@@ -1270,6 +1382,7 @@
     },
     "text_version": 2,
     "title": "Lake Leelanau Map Print, Unframed Michigan Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644076042/lake-leelanau-map-print-unframed",
     "variation_images_done": true
   },
   "lake-mendota": {
@@ -1504,10 +1617,158 @@
     "variation_images_done": true
   },
   "lake-orion": {
+    "attributes_done": true,
+    "inventory_done": true,
     "lake_id": "419390",
     "listing_id": 4644076930,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150472167,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-orion/lake-orion_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150472209,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-orion/lake-orion_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150472278,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-orion/lake-orion_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150472338,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-orion/lake-orion_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-419390-CN-1216-M",
+      "LL-419390-CN-1216-L",
+      "LL-419390-CN-1824-M",
+      "LL-419390-CN-1824-L",
+      "LL-419390-PI-1216-M",
+      "LL-419390-PI-1216-L",
+      "LL-419390-PI-1824-M",
+      "LL-419390-PI-1824-L",
+      "LL-419390-SB-1216-M",
+      "LL-419390-SB-1216-L",
+      "LL-419390-SB-1824-M",
+      "LL-419390-SB-1824-L",
+      "LL-419390-SS-1216-M",
+      "LL-419390-SS-1216-L",
+      "LL-419390-SS-1824-M",
+      "LL-419390-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9115669501,
+      "Pine": 9067848050,
+      "Sandbar": 9115669749,
+      "Sunset": 9067848224
+    },
     "text_version": 2,
-    "title": "Lake Orion Map Print, Unframed Michigan Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift"
+    "title": "Lake Orion Map Print, Unframed Michigan Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644076930/lake-orion-map-print-unframed-michigan",
+    "variation_images_done": true
+  },
+  "lake-osakis": {
+    "attributes_done": true,
+    "inventory_done": true,
+    "lake_id": "60289893",
+    "listing_id": 4644085845,
+    "photo_set": 2,
+    "prices": {
+      "12x16 in|Enhanced Matte": 36.99,
+      "12x16 in|Premium Luster": 39.99,
+      "18x24 in|Enhanced Matte": 44.99,
+      "18x24 in|Premium Luster": 47.99
+    },
+    "printful_files": {
+      "CN": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150473827,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-osakis/lake-osakis_classic-navy_18x24.jpg",
+        "width": 5400
+      },
+      "PI": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150473926,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-osakis/lake-osakis_pine_18x24.jpg",
+        "width": 5400
+      },
+      "SB": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150474068,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-osakis/lake-osakis_sandbar_18x24.jpg",
+        "width": 5400
+      },
+      "SS": {
+        "dpi": 300,
+        "height": 7200,
+        "id": 1150474167,
+        "status": "ok",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-osakis/lake-osakis_sunset_18x24.jpg",
+        "width": 5400
+      }
+    },
+    "room_photo": true,
+    "skus": [
+      "LL-60289893-CN-1216-M",
+      "LL-60289893-CN-1216-L",
+      "LL-60289893-CN-1824-M",
+      "LL-60289893-CN-1824-L",
+      "LL-60289893-PI-1216-M",
+      "LL-60289893-PI-1216-L",
+      "LL-60289893-PI-1824-M",
+      "LL-60289893-PI-1824-L",
+      "LL-60289893-SB-1216-M",
+      "LL-60289893-SB-1216-L",
+      "LL-60289893-SB-1824-M",
+      "LL-60289893-SB-1824-L",
+      "LL-60289893-SS-1216-M",
+      "LL-60289893-SS-1216-L",
+      "LL-60289893-SS-1824-M",
+      "LL-60289893-SS-1824-L"
+    ],
+    "state": "active",
+    "style_images": {
+      "Classic Navy": 9067859366,
+      "Pine": 9067859454,
+      "Sandbar": 9067859560,
+      "Sunset": 9067859678
+    },
+    "text_version": 2,
+    "title": "Lake Osakis Map Print, Unframed Minnesota Lake Poster, Lake House Decor, Cabin Wall Art, Lake Lover Gift",
+    "url": "https://www.etsy.com/listing/4644085845/lake-osakis-map-print-unframed-minnesota",
+    "variation_images_done": true
   },
   "lake-sunapee": {
     "attributes_done": true,
