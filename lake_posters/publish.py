@@ -201,6 +201,9 @@ def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
 
     if rec.get("photo_set") != PHOTO_SET:
         old = [im["listing_image_id"] for im in etsy.call("GET", f"/listings/{listing_id}/images")["results"]]
+        for im in old[1:]:  # keep one (Etsy needs at least one image); an interrupted run may have left many
+            etsy.call("DELETE", f"/shops/{sid}/listings/{listing_id}/images/{im}")
+        old = old[:1]
         ph = photos.build(lake_slug)
         n, stl = info["name"], info["state"]
         shots = [(ph["hero"], f"{n}, {stl} map print, Classic Navy style, unframed poster")]
