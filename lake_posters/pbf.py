@@ -270,7 +270,7 @@ def build_places(pbf: Path) -> Path:
 
 
 def local_places(bbox: tuple[float, float, float, float]) -> dict | None:
-    """Places in the box from any local extract's places file; None when no extract covers it."""
+    """Places in the box from the local extracts' places files; None when there are no places files."""
     import json
 
     s, w, n, e = bbox
@@ -285,4 +285,4 @@ def local_places(bbox: tuple[float, float, float, float]) -> dict | None:
                 if key not in seen:
                     seen.add(key)
                     els.append(el)
-    return {"elements": els} if els else None
+    return {"elements": els}  # an empty list means no towns nearby (every shop state has an extract)
