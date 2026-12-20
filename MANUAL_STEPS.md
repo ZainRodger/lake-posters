@@ -13,14 +13,14 @@
 ```
 Damaged or misprinted prints are reprinted free. Send a photo within 30 days of delivery and I'll send a new print at no cost.
 
-Shipping: free to US addresses. Prints are made to order, ship in 2-5 business days and usually arrive 4-6 business days after shipping, rolled in a tube. I ship to the US only.
+Shipping: free to US addresses. Prints are made to order, ship in 2-5 business days and usually arrive 4-6 business days after shipping, rolled in a box. I ship to the US only.
 
 Returns: because each print is made to order, I don't accept returns or exchanges for change of mind.
 
 FAQ
-Is the print framed? No. Prints are unframed; the room photos show them in a frame for scale.
+Is the print framed? No. Prints are unframed.
 What sizes and papers are there? 12x16 or 18x24 inches, on Enhanced Matte or Premium Luster paper.
-Who prints it? I design every map. My production partner, Printful, prints and ships it from the US.
+Who prints it? I design every map. My production partner, Printful, prints and ships it from its print shop in Charlotte, NC.
 Can you make my lake? Yes. Message me with the lake name and state.
 Can you add a name, date or marked spot? Message me before ordering and I'll tell you what's possible.
 

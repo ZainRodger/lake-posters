@@ -118,22 +118,22 @@ The lake's name, the state and its coordinates ({info['coords'].replace('   ', '
 Style: {", ".join(styles)}. Choose one; each has its own photo.
 Size: 12x16 in or 18x24 in. The size photo shows them side by side.
 Paper: Enhanced Matte (thick 189 g/m² matte paper) or Premium Luster (semi-gloss photo paper).
-Unframed: the room photo shows a frame for scale only.
+Unframed: the print ships without a frame.
 
 WANT IT PERSONAL? Message the shop before ordering if you'd like a custom name, a date or a spot marked.
 
 Shipping and timing
-Each print is made to order. It ships in 2-5 business days and usually arrives 4-6 business days later, rolled in a tube. Shipping is free within the US; I ship to the US only.
+Each print is made to order. It ships in 2-5 business days and usually arrives 4-6 business days later, rolled in a box. Shipping is free within the US; I ship to the US only.
 
 Damaged or misprinted?
 Send me a photo within 30 days of delivery and I'll reprint it free.
 
 FAQ
 Is it framed? No, prints are unframed.
-How long until it arrives? Usually 1-2 weeks from your order.
+How long until it arrives? It ships in 2-5 business days, then usually arrives 4-6 business days later.
 Can you make a different lake? Yes. Message me with the lake name and state.
 
-I design every map at Lake Line Studio. My production partner, Printful, prints and ships it from the US.
+I design every map at Lake Line Studio. My production partner, Printful, prints and ships it from its print shop in Charlotte, NC.
 
 Colors may look slightly different on screen than in print.
 
