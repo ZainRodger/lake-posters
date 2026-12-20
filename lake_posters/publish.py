@@ -433,3 +433,35 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ---------------- room photo: Printful mockup instead of the AI room ----------------
+
+PF_MOCKS = OUTPUT / "printful_mockups"
+
+
+def replace_room_photo(lake_slug: str) -> dict:
+    """Swap the Gemini room photo (the only non-square image) for Printful's mockup of the real print file.
+    Touches images only: no title, tag, description, price or inventory change."""
+    st = load_state()
+    rec = st[lake_slug]
+    if rec.get("room_photo_source") == "printful":
+        return {"status": "already done"}
+    src = PF_MOCKS / f"{lake_slug}.jpg"
+    if not src.exists():
+        raise FileNotFoundError(src)
+    sid, lid = SHOP["shop_id"], rec["listing_id"]
+    imgs = etsy.call("GET", f"/listings/{lid}/images")["results"]
+    rooms = [im for im in imgs if im["full_width"] != im["full_height"]]
+    keep = set(rec.get("style_images", {}).values())
+    rooms = [im for im in rooms if im["listing_image_id"] not in keep]
+    info = lake_info(lake_slug)
+    new = etsy.call("POST", f"/shops/{sid}/listings/{lid}/images",
+                    files={"image": (src.name, src.read_bytes(), "image/jpeg")},
+                    data={"rank": 2, "alt_text": f"{info['name']} map poster, unframed, on a wall above a sideboard"[:250]})
+    for im in rooms:
+        etsy.call("DELETE", f"/shops/{sid}/listings/{lid}/images/{im['listing_image_id']}")
+    rec["room_photo_source"] = "printful"
+    rec["room_image_id"] = new["listing_image_id"]
+    save_state(st)
+    return {"status": "replaced", "removed": [im["listing_image_id"] for im in rooms], "new": new["listing_image_id"]}
