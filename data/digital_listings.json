@@ -1,0 +1,72 @@
+{
+  "cayuga-lake": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645813887,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "lake-george": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645812497,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "lake-minnetonka": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645805556,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "lake-vermilion": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645813647,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "lake-winnebago": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645806018,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "lake-winnipesaukee": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645804104,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "leech-lake": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645806942,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "oneida-lake": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645806206,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "seneca-lake": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645813005,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  },
+  "torch-lake": {
+    "files_done": true,
+    "images_done": true,
+    "listing_id": 4645812273,
+    "price_placeholder": 9.99,
+    "state": "draft"
+  }
+}
