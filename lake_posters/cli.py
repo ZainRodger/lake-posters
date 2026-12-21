@@ -10,7 +10,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from . import geometry as G
-from . import osm, pbf
+from . import lakes, osm, pbf
 from .render import SIZES, map_aspect, render
 from .states import resolve_state
 from .styles import ROOT, get_style, load_styles, slug
@@ -95,7 +95,7 @@ def make_posters(place: str, style_names: list[str], family: str | None = None,
     sizes = sizes or list(SIZES)
     # Map framing depends only on layout, which is shared, so fetch once per lake.
     lake, frame, ctx, state_name = load_map_data(place, styles[0], osm_ref)
-    lake_slug = slug(lake.name)
+    lake_slug = lakes.key(lake.name, parse_place(place)[1].split("-")[-1], lake.osm_ref)
     fam = family_line(family)
     written = []
     for style in styles:
