@@ -3833,12 +3833,15 @@
     "video_id": 861854721
   },
   "lake-winnipesaukee": {
+    "art": "b5f99ba9393bf8d6",
     "attributes_done": true,
     "description_edit": "2026-12-20 box/timing/partner/unframed",
+    "framed_image_id": 9086294138,
     "inventory_done": true,
     "lake_id": "63730",
     "listing_id": 4643857568,
-    "photo_set": 2,
+    "photo_art": "b5f99ba9393bf8d6",
+    "photo_set": 3,
     "prices": {
       "12x16 in|Enhanced Matte": 36.99,
       "12x16 in|Premium Luster": 39.99,
@@ -3849,33 +3852,33 @@
       "CN": {
         "dpi": 300,
         "height": 7200,
-        "id": 1150389899,
+        "id": 1154497051,
         "status": "ok",
-        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_classic-navy_18x24.jpg",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf3/lake-winnipesaukee-b5f99ba9/lake-winnipesaukee_classic-navy_18x24.jpg",
         "width": 5400
       },
       "PI": {
         "dpi": 300,
         "height": 7200,
-        "id": 1150390062,
+        "id": 1154497281,
         "status": "ok",
-        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_pine_18x24.jpg",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf3/lake-winnipesaukee-b5f99ba9/lake-winnipesaukee_pine_18x24.jpg",
         "width": 5400
       },
       "SB": {
         "dpi": 300,
         "height": 7200,
-        "id": 1150390148,
+        "id": 1154497503,
         "status": "ok",
-        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_sandbar_18x24.jpg",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf3/lake-winnipesaukee-b5f99ba9/lake-winnipesaukee_sandbar_18x24.jpg",
         "width": 5400
       },
       "SS": {
         "dpi": 300,
         "height": 7200,
-        "id": 1150390215,
+        "id": 1154497629,
         "status": "ok",
-        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf2/lake-winnipesaukee/lake-winnipesaukee_sunset_18x24.jpg",
+        "url": "https://raw.githubusercontent.com/ZainRodger/lake-poster-printfiles/pf3/lake-winnipesaukee-b5f99ba9/lake-winnipesaukee_sunset_18x24.jpg",
         "width": 5400
       }
     },
@@ -3900,7 +3903,7 @@
     "printful_sync_product_id": 510732303,
     "printful_synced": 16,
     "printful_variants": 16,
-    "room_image_id": 9070590662,
+    "room_image_id": 9134118313,
     "room_photo": true,
     "room_photo_source": "printful",
     "skus": [
@@ -3923,10 +3926,10 @@
     ],
     "state": "active",
     "style_images": {
-      "Classic Navy": 9067396030,
-      "Pine": 9067396144,
-      "Sandbar": 9115216993,
-      "Sunset": 9067396310
+      "Classic Navy": 9134118845,
+      "Pine": 9134119009,
+      "Sandbar": 9134119143,
+      "Sunset": 9086295372
     },
     "tags_live": [
       "lake winnipesaukee",

@@ -52,7 +52,7 @@ SIZE_CODE = {"12x16 in": "1216", "18x24 in": "1824"}
 PAPER_CODE = {"Enhanced Matte": "M", "Premium Luster": "L"}
 QUANTITY = 999
 TEXT_VERSION = 2  # bump when titles, tags or descriptions change; older listings are updated
-PHOTO_SET = 2     # bump when the photos or the poster art change; older listings get new images,
+PHOTO_SET = 3     # bump when the photos or the poster art change; older listings get new images,
                   # and new print files first if the art differs from what Printful holds
 # Listing attributes for taxonomy 2078: property_id -> (value_ids, values)
 ATTRIBUTES = {
@@ -209,7 +209,6 @@ def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
     rec = st.get(lake_slug, {})
     info = lake_info(lake_slug)
     styles = [s for s in STYLE_ORDER if s in info["styles"]]
-    room = MOCKS / lake_slug / f"{lake_slug}_classic-navy_18x24_living-room.jpg"
     for style in styles:
         for size in SIZE_CODE:
             if not poster(lake_slug, style, size).exists():
@@ -245,34 +244,41 @@ def publish_etsy(lake_slug: str, activate: bool = True) -> dict:
             raise RuntimeError(f"{lake_slug}: photos not changed, because Printful doesn't have print files for this "
                                f"art yet. Run `live {lake_slug}`, which sends them first.")
         old = [im["listing_image_id"] for im in etsy.call("GET", f"/listings/{listing_id}/images")["results"]]
-        for im in old[1:]:  # keep one (Etsy needs at least one image); an interrupted run may have left many
-            etsy.call("DELETE", f"/shops/{sid}/listings/{listing_id}/images/{im}")
-        old = old[:1]
         ph = photos.build(lake_slug)
-        room_ok = room.exists() and room.stat().st_mtime >= poster(lake_slug, "Classic Navy", "18x24 in").stat().st_mtime
+        framed, room_pf = printful_mockups(lake_slug)
         n, stl = info["name"], info["state"]
-        shots = [(ph["hero"], f"{n}, {stl} map print, Classic Navy style, unframed poster")]
-        if room_ok:
-            shots.append((room, f"{n} map print shown framed in a pine cabin living room (frame not included)"))
+        shots = []
+        if FRAMED_FIRST and framed:
+            shots.append((framed, f"{n} map print shown in a black frame on a wall. Frame not included: the print ships unframed"))
+        shots.append((ph["hero"], f"{n}, {stl} map print, Classic Navy style, unframed poster"))
+        if room_pf:
+            shots.append((room_pf, f"{n} map poster, unframed, on a wall above a sideboard"))
         shots += [(ph["detail"], f"Close-up of the {n} print at actual size: shoreline, roads and towns"),
                   (ph["sizes"], f"{n} poster in 12x16 and 18x24 inches, shown to scale"),
                   (ph["unframed"], f"The {n} poster as it arrives: an unframed print")]
         shots += [(ph[f"style:{s_}"], f"{n} map print in the {s_} style. Map data OpenStreetMap contributors.")
                   for s_ in styles]
+        if len(old) + len(shots) > 20:  # Etsy's limit; uploads come before deletes, so both sets must fit
+            raise RuntimeError(f"{lake_slug}: {len(old)} old + {len(shots)} new photos is over Etsy's 20.")
         ids = {}
         for rank, (path, alt) in enumerate(shots, 1):
             r = etsy.call("POST", f"/shops/{sid}/listings/{listing_id}/images",
                           files={"image": (path.name, path.read_bytes(), "image/jpeg")},
                           data={"rank": rank, "alt_text": alt[:250]})
             ids[path.name] = r["listing_image_id"]
-        for im in old:  # Etsy needs at least one image, so old photos go after the new ones are up
+        now = {im["listing_image_id"]: im for im in etsy.call("GET", f"/listings/{listing_id}/images")["results"]}
+        if not set(ids.values()) <= set(now):
+            raise RuntimeError(f"{lake_slug}: new photos not all on the listing; old photos left in place.")
+        for im in old:  # only now, with every new photo confirmed, do the old ones go
             if im not in ids.values():
                 etsy.call("DELETE", f"/shops/{sid}/listings/{listing_id}/images/{im}")
         rec["style_images"] = {s_: ids[ph[f"style:{s_}"].name] for s_ in styles}
-        rec["room_photo"] = room_ok
+        rec["room_photo"] = bool(room_pf)
+        rec["room_photo_source"] = "printful" if room_pf else None
+        rec["room_image_id"] = ids.get(room_pf.name) if room_pf else None
+        rec["framed_image_id"] = ids.get(framed.name) if (FRAMED_FIRST and framed) else None
         rec["photo_set"] = PHOTO_SET
         rec["photo_art"] = art_id(lake_slug)
-        rec.pop("room_photo_source", None)  # the Printful room photo was replaced too, so it can be made again
         rec.pop("images_done", None)
         rec.pop("variation_images_done", None)
         save_state(st)
@@ -334,8 +340,9 @@ def printful_files(lake_slug: str, field: str = "printful_files") -> dict:
         if files.get(key, {}).get("status") == "ok":
             continue
         if not files.get(key) or files[key].get("status") == "failed":  # a failed file is sent again
-            _check_public(url)
-            res = _pf("POST", "/v2/files", json={"url": url, "filename": f"{lake_slug}_{slug(style)}_18x24.jpg"})["data"]
+            from .private_host import temp_url  # the repo is private: Printful gets a short-lived link, never stored
+            res = _pf("POST", "/v2/files", json={"url": temp_url(url),
+                                                  "filename": f"{lake_slug}_{slug(style)}_18x24.jpg"})["data"]
             files[key] = {"id": res["id"], "url": url, "status": res.get("status")}
             save_state(st)
         for _ in range(60):
@@ -541,8 +548,6 @@ def main(argv=None) -> int:
     return failed
 
 
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 # ---------------- room photo: Printful mockup instead of the AI room ----------------
@@ -575,3 +580,93 @@ def replace_room_photo(lake_slug: str) -> dict:
     rec["room_image_id"] = new["listing_image_id"]
     save_state(st)
     return {"status": "replaced", "removed": [im["listing_image_id"] for im in rooms], "new": new["listing_image_id"]}
+
+
+FRAMED_FIRST = True  # Printful's framed mockup leads the photos; set False to put the flat poster first
+POS_18x24 = {"area_width": 5400, "area_height": 7200, "width": 5400, "height": 7200, "top": 0, "left": 0}
+
+
+def _mockup_task(product: int, body: dict, url: str | None = None) -> list[tuple[str, str]]:
+    """Run one Printful mockup task; returns (title|option group, url) for every image it made. With `url`,
+    each try gets a fresh temporary link (Printful's download sometimes fails once)."""
+    from .private_host import temp_url
+    for attempt in range(3):
+        if url:
+            body["files"][0]["image_url"] = temp_url(url)
+        try:
+            return _mockup_once(product, body)
+        except RuntimeError as e:
+            if "could not be downloaded" not in str(e) or attempt == 2:
+                raise
+            time.sleep(30)
+
+
+def _mockup_once(product: int, body: dict) -> list[tuple[str, str]]:
+    for _ in range(8):
+        try:
+            t = _pf("POST", f"/mockup-generator/create-task/{product}", json=body)["result"]
+            break
+        except requests.HTTPError as e:
+            if e.response.status_code != 429:  # 2 tasks a minute
+                raise
+            time.sleep(35)
+    else:
+        raise RuntimeError("Printful mockup generator: rate limited")
+    for _ in range(90):
+        time.sleep(8)
+        r = _pf("GET", "/mockup-generator/task", params={"task_key": t["task_key"]})["result"]
+        if r["status"] != "pending":
+            break
+    if r["status"] != "completed":
+        raise RuntimeError(f"Printful mockup task {r['status']}: {r.get('error')}")
+    out = []
+    for m in r["mockups"]:
+        out.append(("main", m["mockup_url"]))
+        out += [(f"{e.get('title', '')}|{e.get('option_group', '')}", e["url"]) for e in m.get("extra", [])]
+    return out
+
+
+def printful_mockups(lake_slug: str) -> tuple[Path | None, Path | None]:
+    """Printful's mockups of the current Classic Navy print file: framed on a wall (black frame, sideboard
+    scene, with a small 'Frame not included' note) and the unframed room scene used since launch.
+    Made again whenever the poster is newer than the saved mockup."""
+    import numpy as np
+    from PIL import ImageDraw
+    from .private_host import temp_url
+    PF_MOCKS.mkdir(parents=True, exist_ok=True)
+    framed, room = PF_MOCKS / f"{lake_slug}_framed.jpg", PF_MOCKS / f"{lake_slug}.jpg"
+    art_t = poster(lake_slug, "Classic Navy", "18x24 in").stat().st_mtime
+    url = json.loads(PRINT_URLS.read_text())[lake_slug]["Classic Navy"]
+    if not framed.exists() or framed.stat().st_mtime < art_t:
+        res = _mockup_task(2, {"variant_ids": [3], "format": "jpg", "width": 2000, "orientation": "vertical",
+                               "files": [{"placement": "default", "image_url": "", "position": POS_18x24}],
+                               "option_groups": ["Lifestyle", "Lifestyle 2", "Lifestyle 3", "Lifestyle 4"]}, url)
+        pick = [u for t, u in res if t in ("Front|Lifestyle 4", "Front Lifestyle 4|Front Lifestyle 4")]
+        if not pick:
+            raise RuntimeError(f"{lake_slug}: Printful framed mockup scene not found")
+        im = Image.open(io.BytesIO(requests.get(pick[0], timeout=120).content)).convert("RGB")
+        d = ImageDraw.Draw(im)
+        f = photos._font(max(22, im.width // 70))
+        txt = "Frame not included"
+        w = d.textlength(txt, font=f)
+        d.text((im.width - w - im.width * 0.03, im.height * 0.955), txt, font=f, fill=(150, 150, 150))
+        im.save(framed, quality=92)
+    if not room.exists() or room.stat().st_mtime < art_t:
+        ref = np.asarray(Image.open(PF_MOCKS / "_reference_scene.jpg").convert("L").resize((64, 64)), dtype=float)
+        res = _mockup_task(1, {"variant_ids": [1], "format": "jpg", "width": 2000,
+                               "files": [{"placement": "default", "image_url": "", "position": POS_18x24}],
+                               "option_groups": ["Lifestyle", "Lifestyle 2", "Lifestyle 3", "Lifestyle 4", "Lifestyle 5"]}, url)
+        best = None
+        for _, u in res:
+            im = Image.open(io.BytesIO(requests.get(u, timeout=120).content)).convert("RGB")
+            dist = float(np.abs(np.asarray(im.convert("L").resize((64, 64)), dtype=float) - ref).mean())
+            if im.width >= 2000 and (best is None or dist < best[0]):
+                best = (dist, im)
+        if best is None or best[0] > 25:
+            raise RuntimeError(f"{lake_slug}: Printful room scene not found")
+        best[1].save(room, quality=92)
+    return framed, room
+
+
+if __name__ == "__main__":
+    sys.exit(main())

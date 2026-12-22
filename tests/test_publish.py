@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import requests  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from lake_posters import etsy, lakes, listings, photos, publish as P  # noqa: E402
+from lake_posters import etsy, lakes, listings, photos, private_host, publish as P  # noqa: E402
 from lake_posters.styles import slug  # noqa: E402
 
 REAL = json.loads(P.STATE.read_text())
@@ -116,7 +116,8 @@ class Publish(unittest.TestCase):
             (P, "OUTPUT"), (P, "MOCKS"), (P, "STATE"), (P, "PRINT_URLS"), (P, "host_push"), (P, "host_delete"),
             (P, "PHOTO_SET"), (P, "TEXT_VERSION"), (listings, "OUTPUT"), (photos, "OUTPUT"), (photos, "PHOTOS"),
             (photos, "SIDE"), (photos, "hero"), (photos, "detail"), (photos, "sizes"), (photos, "unframed"),
-            (lakes, "LISTINGS"), (requests, "request"), (etsy, "access_token"), (time, "sleep"))}
+            (lakes, "LISTINGS"), (requests, "request"), (etsy, "access_token"), (time, "sleep"),
+            (private_host, "temp_url"), (P, "printful_mockups"))}
         self.w = World()
         out = self.dir / "output"
         P.OUTPUT = listings.OUTPUT = photos.OUTPUT = out
@@ -129,6 +130,23 @@ class Publish(unittest.TestCase):
         P._SNAP.clear()
         P.host_push, P.host_delete = self.push, lambda lake: None
         requests.request, etsy.access_token, time.sleep = self.w.call, lambda: "1.x", lambda s: None
+        private_host.temp_url = self.temp_url
+        P.printful_mockups = self.mockups
+
+    def temp_url(self, url):
+        if not self.w.public:
+            raise RuntimeError(f"no temporary link for {url}: Printful can't download it without a login")
+        return url
+
+    def mockups(self, lake):
+        d = P.OUTPUT / "printful_mockups"
+        d.mkdir(parents=True, exist_ok=True)
+        out = []
+        for name in (f"{lake}_framed.jpg", f"{lake}.jpg"):
+            shade = Image.open(P.poster(lake, "Classic Navy", "18x24 in")).getpixel((0, 0))  # follows the art
+            Image.new("RGB", (40, 40), shade).save(d / name)
+            out.append(d / name)
+        return tuple(out)
 
     def tearDown(self):
         for (m, k), v in self.saved.items():
@@ -195,6 +213,21 @@ class Publish(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "without a login"):
             P.go_live("burt-lake")
         self.assertEqual([x["state"] for x in self.w.listings.values()], ["draft"])
+
+    def test_new_photos_are_up_before_any_old_one_goes(self):
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN")
+        P.go_live("burt-lake")
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN", shade=200)
+        P.PHOTO_SET += 1
+        start = len(self.w.log)
+        P.go_live("burt-lake")
+        calls = [(m, u) for m, u, _ in self.w.log[start:] if "/images" in u and m in ("POST", "DELETE")]
+        first_delete = next(i for i, (m, _) in enumerate(calls) if m == "DELETE")
+        self.assertTrue(all(m == "POST" for m, _ in calls[:first_delete]))
+        self.assertEqual(sum(m == "POST" for m, _ in calls), first_delete)
+        rec = self.rec("burt-lake")
+        self.assertEqual(rec["room_photo_source"], "printful")
+        self.assertTrue(rec["framed_image_id"])
 
     def test_failed_file_is_sent_again(self):
         self.art("burt-lake", "BURT LAKE", "MICHIGAN")
