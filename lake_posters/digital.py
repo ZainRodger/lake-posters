@@ -144,3 +144,26 @@ Map data © OpenStreetMap contributors, available under the Open Database Licens
     rec["state"] = check["state"]
     DRAFTS.write_text(json.dumps(st, indent=2, sort_keys=True))
     return rec
+
+
+def cover(lake_slug: str) -> Path:
+    """First photo for the download listing: the 4 styles side by side on the shop's wall tone, with a
+    plain caption saying it's a printable file. Same look as the other shop photos."""
+    from PIL import Image
+    from . import photos
+    from .listings import lake_info
+    S = photos.SIDE
+    c = Image.new("RGB", (S, S), photos.BG)
+    w = int(S * 0.215)
+    h = w * 4 // 3
+    gap = (S - 4 * w) // 5
+    for i, s in enumerate(photos.STYLES):
+        art = photos._poster(lake_slug, s, "12x16").resize((w, h), Image.LANCZOS)
+        photos._shadow_paste(c, art, (gap + i * (w + gap), int(S * 0.20)), blur=20, offset=(0, 12), alpha=70)
+    n = lake_info(lake_slug)["name"]
+    photos._caption(c, "PRINTABLE DIGITAL DOWNLOAD", int(S * 0.59), px=96)
+    photos._caption(c, f"{n} map  ·  4 styles  ·  12x16 and 18x24 in  ·  300 DPI JPG", int(S * 0.665), px=60)
+    photos._caption(c, "Instant files to print at home or at a print shop. Nothing is shipped.", int(S * 0.715), px=52)
+    p = photos.PHOTOS / lake_slug / f"{lake_slug}_digital-cover.jpg"
+    c.save(p, quality=90)
+    return p

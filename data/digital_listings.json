@@ -1,72 +1,102 @@
 {
   "cayuga-lake": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645813887,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "lake-george": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645812497,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "lake-minnetonka": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645805556,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "lake-vermilion": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645813647,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "lake-winnebago": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645806018,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "lake-winnipesaukee": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645804104,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "leech-lake": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645806942,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "oneida-lake": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645806206,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "seneca-lake": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645813005,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   },
   "torch-lake": {
+    "cover_done": true,
     "files_done": true,
     "images_done": true,
     "listing_id": 4645812273,
+    "price": 14.99,
     "price_placeholder": 9.99,
-    "state": "draft"
+    "sizes_removed": true,
+    "state": "active"
   }
 }
