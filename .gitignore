@@ -8,3 +8,6 @@ costs.csv
 review/
 data/listings.lock
 data/listings.tmp
+
+# Code-made paper grains: rebuild with python scripts/make_paper_textures.py (seeded, identical output)
+assets/textures/*-code.png

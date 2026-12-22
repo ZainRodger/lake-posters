@@ -9,6 +9,7 @@
 # lines:      road widths by class, river/stream widths, lake outline, map frame
 # texture:    file name in assets/textures (procedural) or a path like textures/linen.jpg (Gemini, see
 #             `python -m lake_posters.gemini textures`), strength 0-1, and the colors it darkens/lightens toward
+#             Classic Navy, Sandbar and Sunset use code-made grains: python scripts/make_paper_textures.py
 
 defaults:
   layout:
@@ -68,7 +69,7 @@ styles:
       coords: montserrat-400-normal.ttf
       family: playfair-display-400-italic.ttf
       credit: montserrat-400-normal.ttf
-    texture: { file: textures/aged-cream.jpg, strength: 0.3, dark: "#3A3328", light: "#FFFFFF" }
+    texture: { file: aged-cream-code.png, strength: 0.3, dark: "#3A3328", light: "#FFFFFF" }
 
   Sandbar:
     colors:
@@ -93,7 +94,7 @@ styles:
     sizes: { family: 40 }
     lines: { lake_outline: 0.8 }
     outline_color: "#5E8884"
-    texture: { file: textures/linen.jpg, strength: 0.35, dark: "#6B5A40", light: "#FFFFFF" }
+    texture: { file: linen-code.png, strength: 0.35, dark: "#6B5A40", light: "#FFFFFF" }
 
   Pine:
     colors:
@@ -139,4 +140,4 @@ styles:
       family: dm-serif-display-400-italic.ttf
       credit: karla-400-normal.ttf
     sizes: { family: 38 }
-    texture: { file: textures/watercolor-paper.jpg, strength: 0.22, dark: "#5B3450", light: "#FFFFFF" }
+    texture: { file: watercolor-code.png, strength: 0.22, dark: "#5B3450", light: "#FFFFFF" }

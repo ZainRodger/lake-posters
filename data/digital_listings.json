@@ -1,7 +1,25 @@
 {
   "cayuga-lake": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12963124,
+        "id": 1545940311807,
+        "sha1": "fab8635b3e8d"
+      },
+      "Sandbar": {
+        "bytes": 12578444,
+        "id": 1545940318685,
+        "sha1": "e3be65c3565f"
+      },
+      "Sunset": {
+        "bytes": 9290545,
+        "id": 1545940324347,
+        "sha1": "1574b44fbe82"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645813887,
     "price": 14.99,
@@ -11,7 +29,25 @@
   },
   "lake-george": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12396109,
+        "id": 1545936183517,
+        "sha1": "ea459cedec01"
+      },
+      "Sandbar": {
+        "bytes": 12291088,
+        "id": 1545936189401,
+        "sha1": "bf74296282a9"
+      },
+      "Sunset": {
+        "bytes": 8675201,
+        "id": 1545936195067,
+        "sha1": "1c8153892e81"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645812497,
     "price": 14.99,
@@ -21,7 +57,25 @@
   },
   "lake-minnetonka": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 13303733,
+        "id": 1544689833512,
+        "sha1": "32f6a2560043"
+      },
+      "Sandbar": {
+        "bytes": 12857881,
+        "id": 1544689840310,
+        "sha1": "20a5f8b09872"
+      },
+      "Sunset": {
+        "bytes": 9573600,
+        "id": 1545937332453,
+        "sha1": "4530585b65f4"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645805556,
     "price": 14.99,
@@ -31,7 +85,25 @@
   },
   "lake-vermilion": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12030950,
+        "id": 1544692303576,
+        "sha1": "7204fb588db0"
+      },
+      "Sandbar": {
+        "bytes": 12207768,
+        "id": 1544692308582,
+        "sha1": "cf50d92285f2"
+      },
+      "Sunset": {
+        "bytes": 8259277,
+        "id": 1544692313842,
+        "sha1": "0ce676ff5c3c"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645813647,
     "price": 14.99,
@@ -41,7 +113,25 @@
   },
   "lake-winnebago": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12619369,
+        "id": 1544691181458,
+        "sha1": "1caf276477a1"
+      },
+      "Sandbar": {
+        "bytes": 12314314,
+        "id": 1545938632087,
+        "sha1": "16867b403499"
+      },
+      "Sunset": {
+        "bytes": 8960249,
+        "id": 1544691192240,
+        "sha1": "fe2cb043afd8"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645806018,
     "price": 14.99,
@@ -51,7 +141,25 @@
   },
   "lake-winnipesaukee": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12745038,
+        "id": 1544687996782,
+        "sha1": "d677f3bfc037"
+      },
+      "Sandbar": {
+        "bytes": 12522143,
+        "id": 1545935443335,
+        "sha1": "9d2850e1f747"
+      },
+      "Sunset": {
+        "bytes": 9004913,
+        "id": 1545935453595,
+        "sha1": "a2463bd02d2a"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645804104,
     "price": 14.99,
@@ -61,7 +169,25 @@
   },
   "leech-lake": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 11900192,
+        "id": 1545940901145,
+        "sha1": "3614e56ee893"
+      },
+      "Sandbar": {
+        "bytes": 11962917,
+        "id": 1544693457186,
+        "sha1": "77b3699cd197"
+      },
+      "Sunset": {
+        "bytes": 8160202,
+        "id": 1545940912385,
+        "sha1": "1ef327186191"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645806942,
     "price": 14.99,
@@ -71,7 +197,25 @@
   },
   "oneida-lake": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12564397,
+        "id": 1545939158163,
+        "sha1": "67f2532781a3"
+      },
+      "Sandbar": {
+        "bytes": 12249690,
+        "id": 1544691720200,
+        "sha1": "4fbc6aa6244e"
+      },
+      "Sunset": {
+        "bytes": 8925227,
+        "id": 1545939173503,
+        "sha1": "4dad868d13c1"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645806206,
     "price": 14.99,
@@ -81,7 +225,25 @@
   },
   "seneca-lake": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 12693327,
+        "id": 1545937977029,
+        "sha1": "838ed7cf8824"
+      },
+      "Sandbar": {
+        "bytes": 12376072,
+        "id": 1544690537852,
+        "sha1": "0105c22dc948"
+      },
+      "Sunset": {
+        "bytes": 9035664,
+        "id": 1544690545296,
+        "sha1": "9b1d52411179"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645813005,
     "price": 14.99,
@@ -91,7 +253,25 @@
   },
   "torch-lake": {
     "cover_done": true,
+    "files": {
+      "Classic Navy": {
+        "bytes": 11317792,
+        "id": 1545935996095,
+        "sha1": "f39d38635d96"
+      },
+      "Sandbar": {
+        "bytes": 11468159,
+        "id": 1544688560600,
+        "sha1": "a8b5a9471e1d"
+      },
+      "Sunset": {
+        "bytes": 7613580,
+        "id": 1545936008377,
+        "sha1": "f56630bfe013"
+      }
+    },
     "files_done": true,
+    "grain": "code",
     "images_done": true,
     "listing_id": 4645812273,
     "price": 14.99,
