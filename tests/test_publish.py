@@ -57,6 +57,10 @@ class World:
             i = next(self.n)
             self.listings[i] = dict(data, state="draft", images={}, inv=None)
             return Reply(200, {"listing_id": i, "title": data["title"]})
+        if method == "GET" and path.endswith("/listings"):
+            hits = [{"listing_id": k, "title": v["title"]} for k, v in self.listings.items()
+                    if v["state"] == params["state"]]
+            return Reply(200, {"count": len(hits), "results": hits})
         if path.endswith("/images"):
             if method == "GET":
                 return Reply(200, {"results": [{"listing_image_id": k} for k in one["images"]]})
@@ -220,6 +224,37 @@ class Publish(unittest.TestCase):
         self.assertFalse(self.printed_urls("burt-lake") & old)
         self.assertFalse(set(self.w.listings[lid]["images"].values()) & old_photos)
         self.assertEqual(self.rec("burt-lake")["printful_synced"], 16)
+
+    def test_a_draft_never_goes_on_sale_with_photos_and_prints_from_different_art(self):
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN")
+        self.w.public = False
+        with self.assertRaises(RuntimeError):
+            P.go_live("burt-lake")
+        self.w.public = True
+        P.printful_files("burt-lake")  # sends the first art
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN", shade=200)
+        P.publish_etsy("burt-lake")
+        self.assertEqual([x["state"] for x in self.w.listings.values()], ["draft"])
+        P.go_live("burt-lake")
+        r = self.rec("burt-lake")
+        self.assertEqual((r["art"], r["photo_art"], r["state"]), (P.art_id("burt-lake"),) * 2 + ("active",))
+        self.assertTrue(all(P.host_branch("burt-lake") in u for u in self.printed_urls("burt-lake")))
+
+    def test_sizes_are_not_linked_while_photos_and_prints_differ(self):
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN")
+        P.go_live("burt-lake")
+        st = json.loads(P.STATE.read_text())
+        st["burt-lake"]["photo_art"] = "older"
+        P.STATE.write_text(json.dumps(st))
+        with self.assertRaisesRegex(RuntimeError, "different versions"):
+            P.printful_link("burt-lake")
+
+    def test_a_draft_from_a_cut_off_run_is_used_again(self):
+        self.art("burt-lake", "BURT LAKE", "MICHIGAN")
+        P.publish_etsy("burt-lake", activate=False)
+        P.STATE.write_text("{}")  # Etsy made the draft but the run stopped before saving it
+        P.go_live("burt-lake")
+        self.assertEqual([x["state"] for x in self.w.listings.values()], ["active"])
 
     # 9: two lakes with one name
     def test_same_name_lakes_get_two_listings(self):
