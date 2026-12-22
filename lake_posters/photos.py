@@ -123,10 +123,11 @@ def build(lake: str) -> dict[str, Path]:
     jobs = {"hero": lambda: hero(lake), "detail": lambda: detail(lake), "sizes": lambda: sizes(lake),
             "unframed": lambda: unframed(lake)}
     jobs.update({f"style:{s}": (lambda s=s: flat(lake, s)) for s in STYLES})
+    newest = max((f.stat().st_mtime for f in (OUTPUT / lake).glob("*.png")), default=0)
     paths = {}
     for key, fn in jobs.items():
         p = out / f"{lake}_{key.replace('style:', 'style-').replace(' ', '-').lower()}.jpg"
-        if not p.exists():
+        if not p.exists() or p.stat().st_mtime < newest:  # redo photos when the poster was rendered again
             fn().save(p, quality=90)
         paths[key] = p
     return paths

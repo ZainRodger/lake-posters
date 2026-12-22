@@ -44,7 +44,8 @@ def build(lake_slug: str, name: str) -> list[Path]:
     zips = []
     for style in STYLE_ORDER:
         z = out / f"{lake_slug}_{slug(style)}_printable.zip"
-        if not z.exists():
+        art = [OUTPUT / lake_slug / f"{lake_slug}_{slug(style)}_{size}.png" for size in ("12x16", "18x24")]
+        if not z.exists() or z.stat().st_mtime < max((p.stat().st_mtime for p in art if p.exists()), default=0):
             for q in (92, 90, 87, 84):
                 files = {f"{lake_slug}_{slug(style)}_{size}.jpg": _jpeg(OUTPUT / lake_slug / f"{lake_slug}_{slug(style)}_{size}.png", q)
                          for size in ("12x16", "18x24")}
