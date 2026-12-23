@@ -70,8 +70,7 @@ def _fit_title(parts: list[str]) -> str:
 
 def make_title(info: dict) -> str:
     n, st = info["name"], info["state"]
-    return _fit_title([f"{n} Map Print", f"Unframed {st} Lake Poster", "Lake House Decor", "Cabin Wall Art",
-                       "Lake Lover Gift"])
+    return _fit_title([f"{n} Map Poster", f"{st} Lake House Decor", "Unframed Lake House Gift"])
 
 
 def _tag_ok(t: str) -> bool:

@@ -115,3 +115,23 @@ def upload(lake: str) -> dict:
     rec["video_id"] = res.get("video_id")
     save_state(st)
     return {"status": "uploaded", "video_id": res.get("video_id"), "state": res.get("video_state")}
+
+
+def replace(lake: str) -> dict:
+    """Swap the listing video for a fresh one: upload the new video, confirm it, then delete the old ones."""
+    from . import etsy
+    from .publish import SHOP, load_state
+    lid = load_state()[lake]["listing_id"]
+    sid = SHOP["shop_id"]
+    old = [v["video_id"] for v in etsy.call("GET", f"/listings/{lid}/videos")["results"]]
+    src = OUT / f"{lake}.mp4"
+    new = etsy.call("POST", f"/shops/{sid}/listings/{lid}/videos",
+                    files={"video": (src.name, src.read_bytes(), "video/mp4")}, data={"name": src.name})["video_id"]
+    now = {v["video_id"]: v for v in etsy.call("GET", f"/listings/{lid}/videos")["results"]}
+    if new not in now:
+        raise RuntimeError(f"{lake}: new video not on the listing; old one left in place")
+    for v in old:
+        if v != new:
+            etsy.call("DELETE", f"/shops/{sid}/listings/{lid}/videos/{v}")
+    left = [(v["video_id"], v["video_state"]) for v in etsy.call("GET", f"/listings/{lid}/videos")["results"]]
+    return {"lake": lake, "videos": left, "new": new}
